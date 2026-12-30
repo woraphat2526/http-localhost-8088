@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>KTIS 3 · ระบบบริหารจัดการกล้องวงจรปิด</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cctv_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<style>
+:root{--bg:#f3f6f8;--sf:#fff;--sf2:#e9eef2;--tx:#14202b;--mu:#586674;--bd:#d5dce3;--ac:#0e7490;--ac2:#dff1f6;--ok:#15803d;--wn:#b45309;--er:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1419;--sf:#17202a;--sf2:#212d39;--tx:#e6edf3;--mu:#98a6b4;--bd:#2b3946;--ac:#38bdd8;--ac2:#12323c;--ok:#4ade80;--wn:#fbbf24;--er:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1419;--sf:#17202a;--sf2:#212d39;--tx:#e6edf3;--mu:#98a6b4;--bd:#2b3946;--ac:#38bdd8;--ac2:#12323c;--ok:#4ade80;--wn:#fbbf24;--er:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Thai","Sarabun",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0e7490;z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 14px 8px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;flex:1}
+.pill{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--ac2);color:var(--ac)}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:8px 0 4px}
+nav a{padding:6px 14px;border-radius:8px;color:var(--mu);text-decoration:none;white-space:nowrap}
+nav a.on{background:var(--ac);color:#fff;font-weight:600}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.flt input{flex:1;min-width:150px}
+main{padding:14px;max-width:1280px;margin:auto}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.kp .card b{display:block;font-size:26px}.kp .card span{color:var(--mu);font-size:13px}
+.ok b{color:var(--ok)}.wn b{color:var(--wn)}.er b{color:var(--er)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+.br{display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center;padding:3px 0;font-size:13px;cursor:default}
+.br[data-scr]{cursor:pointer}.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:8px;background:var(--sf2);border-radius:9px;overflow:hidden}.bt i{display:block;height:100%;background:var(--ac)}
+.bv{text-align:right;color:var(--mu)}
+.chip{display:inline-block;margin:2px;padding:1px 9px;border-radius:99px;font-size:12px;background:var(--sf2);border:0;color:var(--tx)}
+.chip.wn{background:#fde9c8;color:#8a4b00}.chip.er{background:#fbd5d5;color:#8f1515}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{background:var(--sf2);position:sticky;top:0}tbody tr[data-open]{cursor:pointer}tbody tr:hover{background:var(--ac2)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden;cursor:pointer;font-size:13px}
+.cd:hover{border-color:var(--ac)}.cd .im{aspect-ratio:16/10;background:var(--sf2);display:grid;place-items:center;font-size:28px}
+.im img{width:100%;height:100%;object-fit:cover}.cd .tx{padding:7px 10px}.cd .tx b{display:block}.cd .tx span{color:var(--mu)}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px}.sh h2{margin:0}
+a.lk{color:var(--ac)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:grid;place-items:center;padding:12px}.ov[hidden]{display:none}
+.md{background:var(--sf);border-radius:14px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.mg{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:14px;margin:10px 0}.mg dt{color:var(--mu)}.mg dd{margin:0}
+.ph3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.ph3 div{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--sf2)}.ph3 img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ph3 button{position:absolute;top:4px;right:4px;padding:0 7px;background:rgba(0,0,0,.65);color:#fff;border:0}
+.dz{border:2px dashed var(--bd);border-radius:10px;padding:14px;text-align:center;color:var(--mu)}.dz.on{border-color:var(--ac);background:var(--ac2)}
+textarea{width:100%;min-height:60px}
+#lb img{max-width:96vw;max-height:92vh;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:99px;z-index:30;display:none}
+.mu{color:var(--mu)}
+
+header{background:linear-gradient(120deg,#0e7490 0%,#4f46e5 55%,#9333ea 100%);color:#fff;border:0;box-shadow:0 4px 16px rgba(79,70,229,.28)}
+header h1{color:#fff}header .pill{background:rgba(255,255,255,.2);color:#fff}
+header button{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.45)}header button:hover{background:rgba(255,255,255,.32)}
+header select,header input{background:rgba(255,255,255,.93);color:#14202b;border-color:transparent}
+nav a{color:rgba(255,255,255,.88)}nav a:hover{background:rgba(255,255,255,.16)}nav a.on{background:#fff;color:#4f46e5}
+.card{box-shadow:0 1px 4px rgba(20,32,43,.08)}.card>h2{border-left:4px solid #6366f1;padding-left:8px}
+.kp .card{border-top:4px solid var(--k,#0e7490)}.kp .card:nth-child(2){--k:#16a34a}.kp .card:nth-child(3){--k:#f59e0b}.kp .card:nth-child(4){--k:#ea580c}.kp .card:nth-child(5){--k:#dc2626}.kp .card:nth-child(6){--k:#7c3aed}
+.kp .card b{color:var(--k)}
+.bt i{background:linear-gradient(90deg,#06b6d4,#6366f1,#a855f7)}
+th{background:linear-gradient(180deg,var(--ac2),var(--sf2));color:var(--ac)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--sf2) 40%,transparent)}
+.chip{background:var(--ac2);color:var(--ac)}.chip[style*="--h"]{border-left:3px solid hsl(var(--h) 70% 50%)}
+.cd{border-top:4px solid hsl(var(--h,210) 70% 55%);transition:transform .15s,box-shadow .15s}.cd:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(79,70,229,.2)}
+.nb{--h:200;display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:600;background:hsl(var(--h) 80% 90%);color:hsl(var(--h) 65% 26%);border:1px solid hsl(var(--h) 60% 75%);white-space:nowrap}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .nb{background:hsl(var(--h) 45% 20%);color:hsl(var(--h) 85% 82%);border-color:hsl(var(--h) 45% 35%)}}
+:root[data-theme="dark"] .nb{background:hsl(var(--h) 45% 20%);color:hsl(var(--h) 85% 82%);border-color:hsl(var(--h) 45% 35%)}
+#fsave,#sp-save,#fgo{background:linear-gradient(120deg,#0e7490,#6366f1);color:#fff;border:0}
+.dov{outline:3px dashed #6366f1;outline-offset:-3px}.ab{padding:3px 10px;font-size:12px}
+.cd{position:relative}.sw{position:absolute;top:6px;left:6px;z-index:2;padding:0 9px;background:rgba(0,0,0,.62);color:#fff;border:0;border-radius:6px;font-size:15px}.sw.on{background:#6366f1}
+.pk{position:absolute;left:6px;bottom:6px;width:20px;height:20px;z-index:2}
+
+body{background:radial-gradient(1100px 480px at 8% -8%,rgba(99,102,241,.16),transparent 60%),radial-gradient(900px 420px at 100% 0,rgba(6,182,212,.16),transparent 60%),var(--bg);background-attachment:fixed;letter-spacing:.1px}
+body::before{background:var(--sf)}
+header{background:color-mix(in srgb,var(--sf) 84%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tx);border-bottom:1px solid var(--bd);box-shadow:0 10px 30px rgba(15,23,42,.06)}
+header h1{background:linear-gradient(90deg,#0891b2,#6366f1,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:21px;font-weight:700}
+header .pill{background:var(--ac2);color:var(--ac)}
+header button{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}header button:hover{border-color:var(--ac);color:var(--ac);background:var(--sf)}
+header select,header input{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+#add{background:linear-gradient(120deg,#0891b2,#6366f1)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(99,102,241,.35)}
+nav{gap:6px;padding:2px 0}nav a{color:var(--mu);border-radius:12px;font-weight:600;transition:.15s}nav a:hover{background:var(--sf2);color:var(--tx)}
+nav a.on{background:linear-gradient(120deg,#0891b2,#6366f1);color:#fff;box-shadow:0 6px 16px rgba(99,102,241,.35)}
+button,select,input,textarea{border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.card{border-radius:20px;border:1px solid var(--bd);box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(15,23,42,.06)}
+.kp .card{background:linear-gradient(160deg,color-mix(in srgb,var(--k,#0e7490) 16%,var(--sf)),var(--sf) 70%);border-top:0;border-left:5px solid var(--k,#0e7490)}
+.kp .card b{font-size:30px;font-weight:700}
+.tw{border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.06);overflow:auto}
+th{font-size:12px;letter-spacing:.3px}td,th{padding:9px 12px}tbody tr{transition:background .12s}
+.cd{border-radius:18px;box-shadow:0 8px 22px rgba(15,23,42,.07)}
+.md{border-radius:22px;box-shadow:0 30px 80px rgba(15,23,42,.35)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;width:fit-content;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;border-radius:12px;padding:7px 14px;font-weight:600;color:var(--mu);white-space:nowrap}
+.seg button.on{background:linear-gradient(120deg,#0891b2,#6366f1);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.35)}
+.ipg{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;max-width:620px}
+.ic{padding:0;height:28px;font-size:9px;border-radius:7px;border:1px solid var(--bd);cursor:default}.ic[data-open]{cursor:pointer}.ic[data-open]:hover{transform:scale(1.15);position:relative;z-index:1}
+h2{font-weight:700}
+.stb{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}.mform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mform input,.mform select{width:100%}
+#bn{max-width:1280px;margin:12px auto 0;padding:0 14px}
+.tip{font-style:italic;font-family:Georgia,"Times New Roman",serif;fill:var(--mu);letter-spacing:.5px}.tn{cursor:pointer}.tn:hover rect:first-child{stroke-width:3.2}.im{position:relative}.spill{position:absolute;right:8px;top:8px;z-index:2;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}.sc{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px 18px;box-shadow:0 10px 28px rgba(15,23,42,.06)}.sch{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sch h3{margin:0;font-size:18px;flex:1}.badge{background:var(--sf2);padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.nvb{background:color-mix(in srgb,#6366f1 9%,var(--sf));border:1px solid color-mix(in srgb,#6366f1 28%,var(--bd));border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.6}.nvt{font-weight:700;margin-bottom:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.auth{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ac)}.sep{color:#a855f7}
+.chs{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}.chr{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:7px 10px;font-size:13.5px;cursor:pointer}.chr:hover{border-color:var(--ac)}.chn{color:#2563eb;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;margin-right:-4px}.chl{flex:1;min-width:0}.chip2{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mu)}.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.topo{width:100%;height:72vh;min-height:520px;border:1px solid var(--bd);border-radius:16px;touch-action:none;cursor:grab;display:block;background-color:var(--sf);background-image:radial-gradient(color-mix(in srgb,var(--mu) 45%,transparent) 1px,transparent 1px);background-size:14px 14px}.topo .mn{cursor:pointer}.topo.lowz .lbl{display:none}.topo line{stroke:#b3394a;stroke-width:1.2;opacity:.85}.topo text{pointer-events:none;user-select:none}
+.dpts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.dpt{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--bd);box-shadow:0 2px 8px rgba(15,23,42,.05);font-size:13.5px;transition:.15s}.dpt:hover{transform:translateY(-1px);border-color:var(--ac)}.dpt.on{background:linear-gradient(120deg,#0891b2,#6366f1);color:#fff;border:0;box-shadow:0 6px 16px rgba(99,102,241,.35)}.dpt .dn{background:var(--sf2);color:var(--tx);border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}.dpt.on .dn{background:rgba(255,255,255,.25);color:#fff}.dpt i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* ===== simple modern layout ===== */
+[hidden]{display:none!important}
+:root{--bg:#f5f7fb;--sf:#fff;--sf2:#eef2f7;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--ac:#2563eb;--ac2:#e8f0ff;--ok:#16a34a;--wn:#d97706;--er:#dc2626}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--sf:#111a2b;--sf2:#1a2438;--tx:#e8eefc;--mu:#93a3bd;--bd:#25314a;--ac:#6ea0ff;--ac2:#14284d}}
+:root[data-theme="dark"]{--bg:#0b1220;--sf:#111a2b;--sf2:#1a2438;--tx:#e8eefc;--mu:#93a3bd;--bd:#25314a;--ac:#6ea0ff;--ac2:#14284d}
+body{background:var(--bg)!important;letter-spacing:0}body::before{background:var(--sf)}
+.app{display:flex;min-height:100vh}.wrap{flex:1;min-width:0}
+.sb{width:216px;flex:none;position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));background:var(--sf);border-right:1px solid var(--bd);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto;z-index:11}
+.sbl{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;font-size:18px}.logo{font-size:24px}
+.sb a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mu);text-decoration:none;font-weight:600;transition:.12s}.sb a:hover{background:var(--sf2);color:var(--tx)}.sb a.on{background:var(--ac2);color:var(--ac)}.sb .sic{font-size:20px;width:24px;text-align:center}
+.hb{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;gap:12px;padding:14px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hb .brand{flex:1;display:flex;flex-direction:column;min-width:0}.hb .brand b{font-size:22px}.hb small.pill{align-self:flex-start;margin-top:3px}
+.acts{display:flex;gap:8px;align-items:center}
+details.more{position:relative}details.more summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:12px;background:var(--sf);font-size:20px}details.more summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;right:0;top:46px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:210px;z-index:30}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:0 20px;overflow-x:auto}.subtabs a{padding:10px 14px;color:var(--mu);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-1px}.subtabs a:hover{color:var(--tx)}.subtabs a.on{color:var(--ac);border-color:var(--ac)}
+.flt{max-width:1280px;margin:0 auto;padding:12px 20px 0}.flt input{flex:1;min-width:180px}#fx{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+main{padding:16px 20px;max-width:1280px;margin:0 auto}#bn{padding:12px 20px 0}
+button,select,input,textarea{border-radius:12px;padding:8px 14px}button{background:var(--sf);border:1px solid var(--bd);color:var(--tx);font-weight:500}button:hover{border-color:var(--ac);color:var(--ac)}
+.ghost{background:transparent;color:var(--mu)}.ghost.act{color:var(--ac);border-color:var(--ac)}
+#add,.pri,#fsave,#sp-save,#fgo{background:var(--ac)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+.seg button.on,.dpt.on{background:var(--ac)!important;color:#fff!important;box-shadow:none!important;border-color:var(--ac)!important}
+.bt i{background:var(--ac)!important}
+.card{border-radius:16px;border:1px solid var(--bd);box-shadow:0 1px 2px rgba(15,23,42,.04)!important}.card>h2{border-left:0!important;padding-left:0!important;font-size:16px}
+.kp .card{background:var(--sf)!important;border:1px solid var(--bd)!important;border-left:4px solid var(--k,var(--ac))!important}
+th{background:var(--sf2)!important;color:var(--mu)!important;font-size:12px}tbody tr:nth-child(even){background:transparent!important}.tw{border-radius:16px;box-shadow:none!important}
+.cd{border-radius:16px;box-shadow:none!important}.sc{box-shadow:none!important}
+.md{border-radius:20px}
+table.simple th:nth-child(1),table.simple td:nth-child(1),table.simple th:nth-child(7),table.simple td:nth-child(7),table.simple th:nth-child(8),table.simple td:nth-child(8),table.simple th:nth-child(10),table.simple td:nth-child(10){display:none}
+.bigks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.bigk{display:flex;gap:14px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-left:5px solid var(--k);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--tx);transition:.15s}.bigk:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.bigk .bi{font-size:28px}.bigk b{display:block;font-size:30px;line-height:1.1}.bigk em{font-style:normal;color:var(--mu);font-size:14px}.bigk small{display:block;color:var(--mu);font-size:12px}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--bd);text-decoration:none;color:var(--tx)}.todo .ti{font-size:22px}.todo .tt{flex:1;min-width:0}.todo small{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.todo .tb{color:var(--ac);font-weight:600;white-space:nowrap}
+.qas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.qa{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--tx);font-weight:600;background:var(--sf)}.qa:hover{border-color:var(--ac);color:var(--ac)}.qa span{font-size:20px}
+@media(max-width:820px){.app{display:block}.sb{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--bd);z-index:20;overflow:visible}.sbl{display:none}.sb a{flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;flex:1;text-align:center}.wrap{padding-bottom:84px}.hb{padding:12px 14px}.subtabs{margin:0 14px}.flt{padding:10px 14px 0}main{padding:14px}#bn{padding:10px 14px 0}}
+.livetag{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(220,38,38,.9);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;pointer-events:none}
+select,input,textarea{max-width:100%}select{text-overflow:ellipsis}.card label{max-width:100%}@media(max-width:820px){.flt input{min-width:0}.hb .brand b{font-size:19px}}
+@media(max-width:820px){#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== dark dashboard look ===== */
+:root{--fz:1}
+:root[data-theme="dark"]{--bg:#0a0c10;--sf:#13161c;--sf2:#1a1e26;--tx:#f2f4f8;--mu:#97a1b3;--bd:#252a34;--ac:#f97316;--ac2:rgba(249,115,22,.14);--ok:#22c55e;--er:#ef4444;--wn:#f59e0b;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f4f5f8;--sf:#fff;--sf2:#eef0f4;--tx:#12151c;--mu:#667085;--bd:#e3e6ec;--ac:#ea580c;--ac2:#fff1e6;--ok:#16a34a;--er:#dc2626;--wn:#d97706;color-scheme:light}
+body{font-size:calc(15px*var(--fz))!important;background:var(--bg)!important}
+:root[data-theme="dark"] body{background:radial-gradient(900px 420px at 88% -6%,rgba(249,115,22,.08),transparent 60%),var(--bg)!important}
+h1,h2,.hb .brand b,.sbl b,.bigk b,.sb a,.subtabs a{font-family:"Prompt","Noto Sans Thai",system-ui,sans-serif}
+.sb{width:250px;padding:18px 14px;gap:6px}
+.sbl{display:flex;align-items:center;gap:12px;padding:2px 6px 18px}.sbl .lg{width:44px;height:44px;flex:none;border-radius:13px;background:linear-gradient(135deg,#fb923c,#ea580c);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 16px rgba(249,115,22,.35)}.sbl b{display:block;font-size:15.5px;line-height:1.25}.sbl small{color:var(--mu);font-size:11.5px}
+.sb a{padding:12px 14px;border-radius:14px;color:var(--mu);font-weight:600;font-size:15px}.sb a:hover{background:var(--sf2);color:var(--tx)}
+.sb a.on{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;box-shadow:0 8px 22px rgba(249,115,22,.32)}.sb .sic{display:grid;place-items:center;width:24px;height:24px}
+.hb{background:color-mix(in srgb,var(--bg) 84%,transparent);border-bottom:1px solid var(--bd);padding:12px 22px;gap:10px}.hb .brand b{font-size:20px}
+.clk{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--mu);font-size:14px;letter-spacing:.5px;white-space:nowrap}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;position:relative;padding:0;font-size:17px}
+#hmb{display:none}#bdg{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-style:normal;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.pri,#add,#fsave,#sp-save,#fgo{background:linear-gradient(135deg,#fb923c,#ea580c)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(249,115,22,.3)!important;font-weight:600}
+input,select,textarea,button{background:var(--sf2);color:var(--tx);border-color:var(--bd)}input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(249,115,22,.2)!important}button:hover{border-color:var(--ac);color:var(--ac)}
+.ghost{background:transparent}.ghost.act{color:var(--ac);border-color:var(--ac)}details.more summary{background:var(--sf)}details.more .menu{background:var(--sf)}details.more .menu button{background:var(--sf2)}
+.card,.sc,.tw,.cd,.md,.dpt,.nvb{border-color:var(--bd)}.card,.sc{background:var(--sf)}.card>h2{padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:8px!important;font-size:16.5px}
+.bigks{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.bigk{flex-direction:column;align-items:stretch;gap:8px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--bd))!important;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 20%,var(--sf)),var(--sf) 72%)!important;overflow:hidden}
+.bigk .bt1{display:flex;align-items:center;gap:10px}.bigk .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 22%,transparent);border:1px solid color-mix(in srgb,var(--k) 45%,transparent);font-size:17px}.bigk .bl1{font-weight:700;font-size:15px}
+.bigk b{font-size:46px;line-height:1;font-weight:700;text-align:center;margin:6px 0 2px}.bigk small{text-align:center;color:var(--mu);font-size:12px}
+.pbar{height:7px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.pbar i{display:block;height:100%;background:var(--k);border-radius:99px}.pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);font-weight:600}
+.subtabs{border-bottom:0;margin:8px 22px 0;gap:6px;padding:4px;background:var(--sf);border:1px solid var(--bd);border-radius:99px;width:fit-content;max-width:calc(100% - 44px)}
+.subtabs a{border-bottom:0;margin:0;padding:8px 18px;border-radius:99px;font-weight:600}.subtabs a.on{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,.3)}
+.seg{border-radius:99px;background:var(--sf)}.seg button.on,.dpt.on{background:linear-gradient(135deg,#fb923c,#ea580c)!important;border-color:transparent!important;color:#fff!important}
+th{background:var(--sf2)!important;color:var(--mu)!important}td,th{border-bottom:1px solid var(--bd)}tbody tr:hover{background:var(--ac2)!important}
+.chn,.sw.on{color:var(--ac)}.lk{color:var(--ac)}.bt i,.pbar i{background:var(--k,var(--ac))}
+:root[data-theme="dark"] .chip.wn{background:rgba(245,158,11,.16);color:#fbbf24}:root[data-theme="dark"] .chip.er{background:rgba(239,68,68,.16);color:#fca5a5}
+.sbo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
+@media(max-width:820px){#hmb{display:grid}.clk{display:none}#mode{display:none}.sb{position:fixed;top:0;bottom:0;left:0;right:auto;width:272px;height:100%;flex-direction:column;justify-content:flex-start;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;border-right:1px solid var(--bd);border-top:0;transform:translateX(-104%);transition:transform .22s ease;z-index:40;box-shadow:0 0 40px rgba(0,0,0,.5);overflow:auto}.sb.open{transform:none}.sbl{display:flex}.sb a{flex-direction:row;font-size:15px;gap:12px;padding:12px 14px;flex:none;text-align:left}.sbo.show{display:block}.wrap{padding-bottom:20px}#toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}.hb{padding:10px 14px;gap:8px}.subtabs{margin:8px 14px 0;max-width:calc(100% - 28px)}#add{padding:8px 12px}.hb .brand b{font-size:18px}}
+.sbl .lg{width:46px;height:46px;flex:none;border-radius:12px;background:var(--logo) center/cover no-repeat;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:0;color:transparent}
+</style>
+</head>
+<body>
+<div class="sbo" id="sbo"></div>
+<div class="app">
+ <aside class="sb" id="sb"></aside>
+ <div class="wrap">
+  <div class="hb"><button id="hmb" class="ib" aria-label="เมนู">☰</button><div class="brand"><b id="pt">หน้าหลัก</b><small id="mode" class="pill"></small></div>
+   <div class="acts"><span id="clk" class="clk"></span><button id="bell" class="ib" title="เรื่องที่ต้องดูแล">🔔<i id="bdg" hidden></i></button><button id="thm" class="ib" title="สลับโหมดมืด/สว่าง">🌙</button><button id="add" class="pri">＋ เพิ่ม</button><details class="more"><summary title="เมนูเพิ่มเติม">⋯</summary><div class="menu"><button id="etog" hidden>✏ แก้ไขในตาราง: ปิด</button><button id="netm">📶 ตรวจออนไลน์ (ตั้งค่า)</button><button id="bkp">💾 สำรองข้อมูลทั้งหมด (ZIP)</button><button id="impzip" hidden>📥 นำเข้าไฟล์สำรอง (ZIP)</button><input id="imp-f" type="file" accept=".zip" multiple hidden><button id="exp" hidden>⬇ ส่งออก CSV</button><button id="fzm">A− ลดขนาดตัวอักษร</button><button id="fzp">A＋ เพิ่มขนาดตัวอักษร</button></div></details></div></div>
+  <div id="sub"></div>
+  <div class="flt" id="flt"><input id="q" type="search" placeholder="ค้นหา รหัส / ตำแหน่ง / IP / MAC"><button id="fadv" class="ghost">⚙ ตัวกรอง</button><div id="fx" hidden><select id="fs"></select><select id="fv"></select><select id="fi"></select><select id="fo" title="เรียงเครื่อง NVR"></select></div></div>
+  <div id="bn"></div>
+  <main id="main"></main>
+ </div>
+</div>
+<div class="ov" id="md" hidden><div class="md" id="mb"></div></div>
+<div class="ov" id="lb" hidden><img alt=""></div>
+<div class="ov" id="cf" hidden style="z-index:40"><div class="md" style="max-width:360px"><p id="cft" style="white-space:pre-line"></p><p style="display:flex;gap:8px;justify-content:flex-end"><button id="cfn">ยกเลิก</button><button id="cfy" style="background:var(--er);color:#fff;border:0">ยืนยัน</button></p></div></div>
+<input id="ipf" type="file" accept="image/*" multiple hidden><div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const RAW=window.__RAW__||{c:[],n:[],w:[],p:[]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C0=RAW.c.map(r=>({id:r[0],s:r[1],ch:r[2],loc:r[3],ip:r[4],v:r[5],mac:r[6],st:r[7],nt:r[8],up:r[9],k:r[10]}));
+const N0=RAW.n.map((r,i)=>({id:"NVR-"+i,no:r[0],name:r[1],ip:r[2],url:r[3],s:r[4],pw:r[5]}));
+let C=[],N=[],W=[],P=[];
+const P0=(RAW.p||[]).map((r,i)=>({id:"PC-"+i,name:r[0],ip:r[1],dept:r[2],note:""}));
+let SP={items:[],scr:"",start:1,m:0,ord:"ip",sel:[],th:[],rep:true,auto:true,err:"",busy:""};
+const W0=RAW.w.map((r,i)=>({id:"WL-"+i,ip:r[0],lb:r[1],role:r[2],ph:r[3],pw:r[4],url:r[5]}));
+const ST=["ใช้งานอยู่","ภาพมีปัญหา","ออฟไลน์","ซ่อมบำรุง","ไม่ใช้งาน"];
+const STC={"ใช้งานอยู่":"#16a34a","ภาพมีปัญหา":"#f59e0b","ออฟไลน์":"#dc2626","ซ่อมบำรุง":"#2563eb","ไม่ใช้งาน":"#64748b"};
+const stb=s=>`<span class="stb" style="--c:${STC[s]||"#64748b"}">${esc(s)}</span>`;
+const ISS={noip:"ไม่มี IP",nomac:"ไม่มี MAC/ผู้ผลิต",dup:"IP ซ้ำ",nophoto:"ยังไม่มีรูป",off:"สถานะไม่ปกติ",due:"เกินกำหนดบำรุงรักษา",nc:"ไม่ใช่กล้อง"};
+const TABS=[["overview","📊 ภาพรวม"],["table","📋 ตาราง"],["maint","🛠 สถานะ/บำรุงรักษา"],["outlog","📜 Log กล้องดับ"],["topo","🗺 ผังเครือข่ายกล้อง"],["pcmap","💻 ผังคอมพิวเตอร์"],["scards","🗂 การ์ดรายจอ"],["screens","🖥 ตามจอ/NVR"],["split","✂️ ตัดภาพจากจอ NVR"],["nvr","🗄 เครื่อง NVR"],["wireless","📡 ลิงก์ไร้สาย"]];
+const S={q:"",scr:"",v:"",iss:"",open:null,nord:""};
+let mem={},db=null,assets=null,dl=null,mode="local",ready=false,T={ip:null},REP="",REP2="",SCAN="",ABORT=false,RUN="",sm=null,LIM=null;
+let ipc={},mcc={};
+const info=id=>mem[id]||{};
+const photos=id=>info(id).photos||[];
+const status=c=>info(c.id).status||c.st;
+const note=c=>info(c.id).note!=null?info(c.id).note:(c.nt||"");
+const dup=c=>c.ip&&ipc[c.ip]>1;
+const issues=c=>{const a=[];if(c.k!=="cam")a.push("nc");if(!c.ip)a.push("noip");if(c.k==="cam"&&!c.mac)a.push("nomac");if(dup(c))a.push("dup");if(c.k==="cam"&&!photos(c.id).length)a.push("nophoto");if(status(c)!=="ใช้งานอยู่")a.push("off");if(nxt(c.id)&&dd(nxt(c.id))<0)a.push("due");return a};
+let scrs=[];
+const vend=c=>c.v||"ไม่ระบุ";
+const F=()=>{const q=S.q.toLowerCase();return C.filter(c=>(!S.scr||c.s===S.scr)&&(!S.v||vend(c)===S.v)&&(!S.iss||issues(c).includes(S.iss))&&(!q||[c.id,c.loc,c.ip,c.mac,c.v,c.ch,"จอที่"+c.s,nvrOf(c),note(c)].join(" ").toLowerCase().includes(q)))};
+const chnum=c=>parseInt(String(c.ch).replace(/\D/g,""))||0;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)};
+const bar=(l,v,m,t,a)=>`<div class="br" ${a||""}><span class="bl" title="${esc(l)}">${esc(l)}</span><span class="bt"><i style="width:${m?Math.round(v/m*100):0}%"></i></span><span class="bv">${t==null?v:t}</span></div>`;
+const chip=(c,cl)=>`<button class="chip ${cl||""}" style="--h:${nvrHue(c)}" title="${esc(nvrOf(c))}" data-open="${c.id}">${c.id}</button>`;
+const tag=a=>a.filter(x=>x!=="nophoto"&&x!=="unan").map(x=>`<span class="chip ${x==="dup"||x==="noip"?"er":"wn"}">${ISS[x]}</span>`).join("");
+
+/* storage: shared (db+assets) or local IndexedDB */
+const idbP=new Promise(r=>{try{const q=indexedDB.open("cctv",1);q.onupgradeneeded=()=>q.result.createObjectStore("c");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const idbAll=async()=>{const d=await idbP;if(!d)return{};return new Promise(r=>{const o={};try{const q=d.transaction("c").objectStore("c").openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else r(o)};q.onerror=()=>r(o)}catch(e){r(o)}})};
+const idbPut=async(k,v)=>{try{const d=await idbP;if(d)d.transaction("c","readwrite").objectStore("c").put(v,k)}catch(e){toast("บันทึกในเครื่องไม่ได้")}};
+function save(id){const o=mem[id];if(db){try{db.collection("cam").doc(id).set(JSON.parse(JSON.stringify(o))).catch(er=>toast("บันทึกไม่สำเร็จ: "+((er&&er.code)||"ไม่มีสิทธิ์แก้ไข?")))}catch(er){toast("บันทึกไม่สำเร็จ")}}else idbPut(id,o)}
+async function local(){if(ready)return;ready=true;db=null;mode="local";mem=await idbAll();render()}
+async function boot(){
+ try{if(window.claude&&claude.use){[db,assets,dl,sm]=await Promise.all([claude.use("db"),claude.use("assets"),claude.use("downloads"),claude.use("sample")])}}catch(e){db=assets=dl=null}
+ $("#exp").hidden=!dl;if(sm&&sm.limits){try{LIM=await sm.limits()}catch(e){LIM=null}}
+ if(db){mode="shared";const t=setTimeout(local,10000);
+  try{db.collection("cam").onSnapshot(s=>{if(!db)return;clearTimeout(t);ready=true;s.docs.forEach(d=>{mem[d.id]=JSON.parse(JSON.stringify(d.data()||{}))});render()},()=>{clearTimeout(t);local()})}catch(e){local()}
+ }else local();
+}
+
+/* views */
+function ovCards(){
+ const cams=C.filter(c=>c.k==="cam"),wp=cams.filter(c=>photos(c.id).length).length;
+ const dups=Object.keys(ipc).filter(k=>ipc[k]>1);
+ const kp=[["กล้องทั้งหมด",cams.length,""],["มีรูปแล้ว",wp+" / "+cams.length,"ok"],["IP ที่ซ้ำกัน",dups.length,"wn"],["ไม่มี MAC/ผู้ผลิต",cams.filter(c=>!c.mac).length,"wn"],["ไม่มี IP",C.filter(c=>!c.ip).length,"er"],["เครื่อง NVR",N.length,""]];
+ const bs={},bv={},bn={};
+ cams.forEach(c=>{bs[c.s]=bs[c.s]||[0,0];bs[c.s][0]++;if(photos(c.id).length)bs[c.s][1]++;bv[vend(c)]=(bv[vend(c)]||0)+1;const n=c.ip?c.ip.split(".").slice(0,3).join(".")+".x":"ไม่มี IP";bn[n]=(bn[n]||0)+1});
+ const srt=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+ const vm=Math.max(...Object.values(bv)),nm=Math.max(...Object.values(bn)),sm=Math.max(...Object.values(bs).map(x=>x[0]));
+ const dupH=dups.map(ip=>`<div><b>${ip}</b> ${C.filter(c=>c.ip===ip).map(c=>chip(c,"er")).join("")}</div>`).join("")||"ไม่พบ";
+ const nvc=N.filter(n=>ipc[n.ip]).map(n=>`<div>NVR ${esc(n.name)} (${n.ip}) ซ้ำกับ ${C.filter(c=>c.ip===n.ip).map(c=>chip(c,"er")).join("")}</div>`).join("");
+ const mis=N.filter(n=>{try{return new URL(n.url).hostname!==n.ip}catch(e){return false}}).map(n=>`<div>${esc(n.name)}: IP ในตาราง ${n.ip} แต่ URL ชี้ ${esc(new URL(n.url).hostname)}</div>`).join("");
+ const lst=(t,f,cl)=>`<div class="card"><h2>${t} (${C.filter(f).length})</h2>${C.filter(f).map(c=>chip(c,cl)).join("")||"ไม่พบ"}</div>`;
+ return `<div class="kp">${kp.map(k=>`<div class="card ${k[2]}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("")}</div>
+ <div class="g2"><div class="card"><h2>ความคืบหน้ารูปภาพ ตามจอ (คลิกเพื่อดู)</h2>${scrs.map(s=>{const x=bs[s]||[0,0];return bar("จอ "+s+" · "+nvrScr(s),x[1],x[0],x[1]+"/"+x[0],`data-scr="${s}"`)}).join("")}</div>
+ <div class="card"><h2>ผู้ผลิตกล้อง</h2>${srt(bv).map(e=>bar(e[0],e[1],vm)).join("")}</div>
+ <div class="card"><h2>จำนวนกล้องต่อเครื่อง NVR</h2>${(()=>{const m={};cams.forEach(c=>{const k=nvrOf(c);m[k]=(m[k]||0)+1});const mx=Math.max(1,...Object.values(m));return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>bar(e[0],e[1],mx)).join("")})()}</div>
+ <div class="card"><h2>วง IP (Subnet)</h2>${srt(bn).map(e=>bar(e[0],e[1],nm)).join("")}</div></div>
+ <div class="g2"><div class="card"><h2>IP ซ้ำในตาราง</h2>${dupH}</div>
+ <div class="card"><h2>NVR: ข้อควรตรวจสอบ</h2>${nvc||""}${mis||""}${nvc||mis?"":"ไม่พบ"}</div>
+ ${lst("ไม่มี IP",c=>!c.ip,"er")}${lst("ไม่มี MAC/ผู้ผลิต (กล้อง)",c=>c.k==="cam"&&!c.mac,"wn")}${lst("แถวที่ไม่ใช่กล้อง",c=>c.k!=="cam","")}</div>`;
+}
+function vTable(){const L=srt("cam",tOrd(F()),CG);return `<p class="mu">แสดง ${L.length} จาก ${C.length} รายการ <button class="ghost" id="tfull">${FULL?"▴ ซ่อนคอลัมน์เพิ่มเติม":"▾ แสดงคอลัมน์ทั้งหมด"}</button></p><div class="tw"><table class="${FULL?"":"simple"}"><thead><tr>${hd("cam",[["id","รหัส"],["nvr","เครื่อง NVR"],["s","จอ / ช่อง"],["loc","ตำแหน่ง"],["ip","IP"],["ph","รูป"],["v","ผู้ผลิต"],["mac","MAC"],["st","สถานะ"],["iss","ข้อสังเกต"]])}<th></th></tr></thead><tbody>${L.map(c=>`<tr data-open="${c.id}"><td>${c.id}</td><td>${EDIT?cell(c.id,"nvr",c.nvr||"",110,nvrOf(c)):nvrBadge(c)}</td><td>${EDIT?cell(c.id,"s",c.s,40)+" / "+cell(c.id,"ch",c.ch,60):`จอ ${c.s} / ${c.ch}`}</td><td>${EDIT?cell(c.id,"loc",c.loc,200):esc(c.loc)}</td><td>${EDIT?cell(c.id,"ip",c.ip,120):c.ip?`<a class="lk" href="http://${c.ip}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${c.ip}</a> ${netDot(c.ip)}`:"-"}</td><td>${phCell(c)}</td><td>${EDIT?cell(c.id,"v",c.v,100):esc(c.v||"-")}</td><td>${EDIT?cell(c.id,"mac",c.mac,150):c.mac||"-"}</td><td>${EDIT?sel(c.id,"st",ST,status(c)):stb(status(c))}</td><td>${tag(issues(c))}</td><td>${act(c.id)}</td></tr>`).join("")}</tbody></table></div>`}
+const th=c=>{const p=photos(c.id)[0],lu=liveUrl(c.ip);return lu?`<img draggable="false" loading="lazy" src="${esc(lu)}" alt=""><span class="livetag">● ภาพสด ${esc(LIVE[c.ip].at.slice(11,16))}</span>`:p?`<img draggable="false" loading="lazy" src="${esc(p.u)}" alt="">`:"📷"};
+function vScreens(){const L=F();return scrs.filter(s=>L.some(c=>c.s===s)).map(s=>{const cs=L.filter(c=>c.s===s).sort((a,b)=>chnum(a)-chnum(b)),nv=N.filter(n=>String(n.s)===s);return `<div class="sh"><h2>จอที่ ${s} <span class="mu">(${cs.length} ช่อง)</span></h2>${nv.map(n=>`<a class="nb" style="--h:${scol(n.s)};text-decoration:none" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)} · ${n.ip} ↗</a>`).join(" ")} <button class="ab" data-addcam="${s}">＋ เพิ่มกล้องในจอนี้</button></div><div class="gr">${cs.map(c=>`<div class="cd" draggable="true" data-cphoto="${c.id}" data-open="${c.id}" style="--h:${nvrHue(c)}"><button class="sw ${SWP&&SWP.k==="c"&&SWP.v===c.id?"on":""}" data-swp="c:${c.id}" title="สลับรูป">⇄</button><div class="im">${th(c)}${stPill(c)}</div><div class="tx"><b>${c.ch} · ${esc(c.loc)}</b><span>${c.ip||"ไม่มี IP"}</span><br>${nvrBadge(c)}</div></div>`).join("")}</div>`}).join("")||"<p>ไม่พบรายการ</p>"}
+function vNvr(){const L=srt("nvr",N.slice().sort((a,b)=>scrCmp(String(a.s),String(b.s))||a.no-b.no),NG);
+ return `<p style="color:var(--er)">⚠ หน้านี้แสดงรหัสผ่านจริง ห้ามแชร์ลิงก์ให้ผู้ที่ไม่เกี่ยวข้อง</p><p><button id="ndel" ${NSEL.size?"":"disabled"}>🗑 ลบ NVR ที่เลือก (${NSEL.size})</button> <span class="mu">คลิกหัวคอลัมน์เพื่อเรียง หรือเลือกการเรียงเครื่อง NVR ที่แถบบน</span></p><div class="tw"><table><thead><tr><th><input type="checkbox" id="nall" ${L.length&&L.every(n=>NSEL.has(n.id))?"checked":""}></th>${hd("nvr",[["s","จอ"],["name","ชื่อเครื่อง"],["ip","IP"],["net","ออนไลน์"],["url","URL"],["pw","User / Password"],["cnt","กล้องในจอ"],["flag","ข้อสังเกต"]])}<th></th></tr></thead><tbody>${L.map(n=>`<tr><td><input type="checkbox" data-nsel="${n.id}" ${NSEL.has(n.id)?"checked":""}></td><td>${EDIT?cell(n.id,"s",n.s,40):n.s}</td><td>${EDIT?cell(n.id,"name",n.name,170):`<span class="nb" style="--h:${scol(n.s)}">${esc(n.name)}</span>`}</td><td>${EDIT?cell(n.id,"ip",n.ip,120):n.ip}</td><td>${netBadge(n.ip)}</td><td>${EDIT?cell(n.id,"url",n.url,200):`<a class="lk" href="${esc(n.url)}" target="_blank" rel="noopener">เปิด</a>`}</td><td style="white-space:normal;min-width:200px">${EDIT?cell(n.id,"pw",n.pw,260):esc(n.pw||"-")}</td><td>${NG.cnt(n)} <button class="ab" data-addcam="${n.s}">＋ เพิ่มกล้อง</button></td><td>${nflag(n).map(x=>`<span class="chip wn">${x}</span>`).join("")}</td><td>${act(n.id)}</td></tr>`).join("")}</tbody></table></div>`}
+function vWireless(){const q=S.q.toLowerCase(),L=W.filter(w=>!q||(w.ip+" "+w.lb+" "+w.role+" "+w.ph+" "+w.pw).toLowerCase().includes(q));return `<p style="color:var(--er)">⚠ หน้านี้แสดงรหัสผ่านจริง ห้ามแชร์ลิงก์ให้ผู้ที่ไม่เกี่ยวข้อง</p><p class="mu">ตัวส่ง/ตัวรับสัญญาณไร้สาย ${L.length} รายการ</p><div class="tw"><table><thead><tr>${hd("wl",[["ip","IP"],["net","ออนไลน์"],["url","URL"],["lb","ชื่อ / ตำแหน่ง"],["role","บทบาท"],["ph","เฟส"],["nvr","เครื่อง NVR"],["pw","User / Password"]])}<th></th></tr></thead><tbody>${srt("wl",L,WG).map(w=>`<tr><td>${EDIT?cell(w.id,"ip",w.ip,120):wUrl(w)?`<a class="lk" href="${esc(wUrl(w))}" target="_blank" rel="noopener">${esc(w.ip||"-")}</a>`:esc(w.ip||"-")}</td><td>${netBadge(w.ip)}</td><td style="white-space:normal">${EDIT?cell(w.id,"url",w.url||"",220,"http://"+w.ip):wUrl(w)?`<a class="lk" href="${esc(wUrl(w))}" target="_blank" rel="noopener">${esc(wUrl(w))} ↗</a>`:"-"}</td><td>${EDIT?cell(w.id,"lb",w.lb,180):esc(w.lb||"-")}</td><td>${EDIT?sel(w.id,"role",["ตัวส่ง (AP)","ตัวรับ (Station)","อ้างอิง"],w.role):esc(w.role)}</td><td>${EDIT?cell(w.id,"ph",w.ph,80):esc(w.ph||"-")}</td><td>${EDIT?cell(w.id,"nvr",w.nvr||"",110):w.nvr?`<span class="nb" style="--h:${hueOf(w.nvr)}">${esc(w.nvr)}</span>`:"-"}</td><td>${EDIT?cell(w.id,"pw",w.pw,240):esc(w.pw||"-")}</td><td>${act(w.id)}</td></tr>`).join("")}</tbody></table></div>`}
+const VIEWS={overview:vOverview,table:vTable,screens:vScreens,nvr:vNvr,wireless:vWireless,split:vSplit,maint:vMaint,scards:vSCards,outlog:vOutLog,home:vHome};
+const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"home"};
+function render(){rebuild();fillF();const v=view();$("#etog").hidden=!["table","nvr","wireless"].includes(v);$("#etog").textContent="✏ แก้ไขในตาราง: "+(EDIT?"เปิด":"ปิด");$("#add").textContent=v==="nvr"?"＋ เพิ่ม NVR":v==="wireless"?"＋ เพิ่มอุปกรณ์ไร้สาย":v==="pcmap"?"＋ เพิ่มเครื่องคอม":v==="outlog"?"＋ บันทึกเหตุการณ์":"＋ เพิ่มกล้อง";renderNav(v);$("#flt").hidden=v==="overview"||v==="nvr"||v==="import"||v==="split"||v==="topo"||v==="pcmap"||v==="outlog"||v==="home";$("#impzip").hidden=!window.__LAN;{const n=alertCount(),b=$("#bdg");b.hidden=!n;b.textContent=n>99?"99+":n}tickClock();$("#thm").textContent=document.documentElement.dataset.theme==="light"?"☀️":"🌙";$("#fadv").classList.toggle("act",!!(S.scr||S.v||S.iss||S.nord));$("#mode").textContent=window.__LAN?"🟢 ตรวจสดอัตโนมัติ"+(netAt()?" · "+netAt().slice(11,16):""):(mode==="shared"?"☁ ซิงก์ร่วมกัน · ยังไม่ตรวจอัตโนมัติ":"💾 เก็บในเบราว์เซอร์นี้");$("#main").innerHTML=VIEWS[v]();bannerUpd()}
+
+/* modal */
+function openModal(id){if(S.open!==id)PSEL=new Set();S.open=id;const c=C.find(x=>x.id===id),ps=photos(id),can=!db||assets;
+ $("#mb").innerHTML=`<div class="top"><h2 style="flex:1;font-size:17px">${c.id} · ${esc(c.loc)}</h2><button data-edit="${c.id}">✏ แก้ไข</button><button data-rm="${c.id}">🗑</button><button data-close>✕</button></div>
+ <dl class="mg"><dt>เครื่อง NVR</dt><dd>${nvrBadge(c)}</dd><dt>จอ / ช่อง</dt><dd>จอที่ ${c.s} / ${c.ch}</dd><dt>IP</dt><dd>${c.ip?`${c.ip} <a class="lk" href="http://${c.ip}" target="_blank" rel="noopener">เปิดกล้อง</a> <button id="cp" data-ip="${c.ip}">คัดลอก</button>`:"-"}</dd><dt>ออนไลน์</dt><dd>${netBadge(c.ip)}</dd><dt>ผู้ผลิต</dt><dd>${esc(c.v||"-")}</dd><dt>MAC</dt><dd>${c.mac||"-"}</dd><dt>อัปเดต</dt><dd>${c.up||"-"}</dd><dt>ข้อสังเกต</dt><dd>${tag(issues(c))||"ไม่มี"}</dd></dl>
+ <p><select id="st">${ST.map(s=>`<option ${s===status(c)?"selected":""}>${s}</option>`).join("")}</select></p>
+ <textarea id="nt" placeholder="หมายเหตุ">${esc(note(c))}</textarea>
+ ${liveBox(c)}${mtBox(id)}${logBox(c.ip)}<h2 style="margin-top:12px">รูปภาพ (${ps.length})${info(id).pat?` <span class="mu" style="font-weight:400;font-size:12px">อัปเดตล่าสุด ${info(id).pat}</span>`:""}</h2><div class="ph3">${ps.map((p,i)=>`<div draggable="true" data-mphoto="${i}" style="cursor:grab"><button class="sw ${SWP&&SWP.k==="m"&&SWP.v===i?"on":""}" style="left:4px;right:auto" data-swp="m:${i}" title="สลับ">⇄</button><img draggable="false" src="${esc(p.u)}" data-zoom="${i}" alt=""><input type="checkbox" class="pk" data-pk="${i}" ${PSEL.has(i)?"checked":""}><button data-del="${i}">✕</button><button data-dl="${i}" style="right:34px">⬇</button></div>`).join("")}</div>${ps.length?`<p><button id="pall">☑ เลือก/ยกเลิกทั้งหมด</button> <button id="pdel">🗑 ลบที่เลือก (${PSEL.size})</button> <button id="pdl">⬇ ดาวน์โหลดที่เลือก</button> <button data-dlall="${id}">⬇ ดาวน์โหลดทั้งหมดของกล้องนี้</button> <button data-delall="${id}">🗑 ลบรูปทั้งหมดของกล้องนี้</button></p>`:""}
+ ${can?`<div class="dz" id="dz">ลากรูปมาวางที่นี่ หรือ <button id="pk">เลือกรูป / ถ่ายภาพ</button><input id="fl" type="file" accept="image/*" multiple hidden></div>`:`<p class="mu">บัญชีนี้ไม่มีสิทธิ์อัปโหลดรูป</p>`}`;
+ $("#md").hidden=false;
+ const o=()=>mem[id]=mem[id]||{};
+ $("#st").onchange=e=>{o().status=e.target.value;o().photos=photos(id);save(id);render()};
+ $("#nt").onchange=e=>{o().note=e.target.value;o().photos=photos(id);save(id);render()};
+ if(can){const dz=$("#dz"),fl=$("#fl");$("#pk").onclick=()=>fl.click();fl.onchange=()=>add(id,fl.files);
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add("on")};dz.ondragleave=()=>dz.classList.remove("on");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("on");add(id,e.dataTransfer.files)}}
+}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),cv=document.createElement("canvas");cv.width=Math.round(b.width*k);cv.height=Math.round(b.height*k);cv.getContext("2d").drawImage(b,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,"image/jpeg",.82))}
+const durl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function add(id,files){const o=mem[id]=mem[id]||{};o.photos=o.photos||[];let n=0;
+ for(const f of files){if(!f.type.startsWith("image/"))continue;try{const b=await shrink(f);if(db&&assets){const r=await assets.upload(b);o.photos.push({id:r.id,u:r.url})}else o.photos.push({u:await durl(b)});n++}catch(e){toast("อัปโหลดรูปไม่สำเร็จ")}}
+ if(n){save(id);toast("เพิ่มรูป "+n+" รูปแล้ว")}render();openModal(id)}
+function del(id,i){const o=mem[id],p=o.photos.splice(i,1)[0];const used=p&&p.id&&Object.values(mem).some(x=>(x.photos||[]).some(y=>y.id===p.id));if(p&&p.id&&assets&&!used)assets.delete(p.id).catch(()=>{});save(id);render();openModal(id)}
+const match=name=>{const s=name.replace(/\.[^.]+$/,"");let m=s.match(/(?<!\d)(\d{1,3})[._\-](\d{1,3})[._\-](\d{1,3})[._\-](\d{1,3})(?!\d)/);if(m){const ip=m.slice(1,5).map(Number).join("."),L=C.filter(c=>c.ip===ip);if(L.length)return{L,by:ip}}m=s.match(/CAM[-_ ]?(\d{4})/i);if(m){const L=C.filter(c=>c.id==="CAM-"+m[1]);if(L.length)return{L,by:L[0].id}}return null};
+async function put(f,L){const b=await shrink(f);let p;if(db&&assets){const r=await assets.upload(b);p={id:r.id,u:r.url}}else p={u:await durl(b)};L.forEach(c=>{const o=mem[c.id]=mem[c.id]||{};o.photos=o.photos||[];o.photos.push(p)});L.forEach(c=>save(c.id))}
+async function ipAdd(ip,fs){const L=C.filter(c=>c.ip===ip);let n=0;for(const f of fs){if(!f.type.startsWith("image/"))continue;try{await put(f,L);n++}catch(e){toast("อัปโหลดรูปไม่สำเร็จ")}}if(n)toast("เพิ่ม "+n+" รูป ให้ "+L.length+" กล้องที่ใช้ "+ip);render()}
+async function bulk(fs){const ok=[],bad=[];for(const f of fs){if(!f.type.startsWith("image/"))continue;const m=match(f.name);if(!m){bad.push(f.name);continue}try{await put(f,m.L);ok.push(esc(f.name)+" → "+m.by+" ("+m.L.map(c=>c.id).join(", ")+") · "+[...new Set(m.L.map(nvrOf))].join(", "))}catch(e){bad.push(f.name+" (อัปโหลดไม่สำเร็จ)")}}
+ REP=`<h2 style="margin-top:12px">ผลการจับคู่: สำเร็จ ${ok.length} · ไม่พบ IP/รหัส ${bad.length}</h2>${ok.map(x=>`<div>✅ ${x}</div>`).join("")}${bad.map(x=>`<div>❌ ${esc(x)}</div>`).join("")}`;render()}
+const noUp=()=>{if(db&&!assets){toast("บัญชีนี้ไม่มีสิทธิ์อัปโหลดรูป");return true}};
+$("#ipf").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(noUp())return;if(T.ip)await ipAdd(T.ip,fs);else await bulk(fs)};
+document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest("#bdz"))e.preventDefault()});
+document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#bdz")){e.preventDefault();if(!noUp())bulk([...e.dataTransfer.files])}});
+const HUES=[190,265,25,145,330,210,50,0,100,290,170,240];
+const scol=s=>HUES[(parseInt(s)||0)%HUES.length];
+const hueOf=x=>{let h=0;for(const ch of String(x))h=(h*31+ch.charCodeAt(0))%360;return h};
+const nvrScr=s=>N.filter(n=>String(n.s)===String(s)).map(n=>n.name).join(" / ")||"-";
+const nbS=s=>`<span class="nb" style="--h:${scol(s)}">${esc(nvrScr(s))}</span>`;
+const nvrHue=c=>c.nvr?hueOf(c.nvr):scol(c.s);
+const nvrBadge=c=>`<span class="nb" style="--h:${nvrHue(c)}">${esc(nvrOf(c))}</span>`;
+const nvrOf=c=>c.nvr||N.filter(n=>String(n.s)===c.s).map(n=>n.name).join(" / ")||"-";
+const cardFill=()=>{const cm=C.filter(c=>c.k==="cam");return `<div class="card" style="margin-top:12px"><h2>เติมข้อมูลให้ครบทุกช่อง</h2><p class="mu">1) เติมอัตโนมัติจากข้อมูลที่มีอยู่ (IP เดียวกัน, รหัสผู้ผลิตจาก MAC) 2) วางผลสแกนเครือข่าย (arp -a หรือ Advanced IP Scanner) ระบบจะเติม MAC และผู้ผลิตให้ทุก IP ที่ตรงกัน โดยไม่ทับค่าเดิม</p><textarea id="scan" placeholder="10.0.0.5   00-11-22-33-44-55">${esc(SCAN)}</textarea><p><button id="fprev">ดูตัวอย่าง</button> <button id="fgo">เติมข้อมูล</button></p>${REP2}<p class="mu">ยังขาด MAC ${cm.filter(c=>!c.mac).length} กล้อง · ขาดผู้ผลิต ${cm.filter(c=>!c.v).length} กล้อง · ไม่มี IP ${C.filter(c=>!c.ip).length} แถว</p></div>`};
+const cardPhotos=()=>`<div class="card" style="margin-top:12px"><h2>จัดการรูปภาพ</h2><p class="mu">มีรูปทั้งหมด ${C.reduce((a,c)=>a+photos(c.id).length,0)} รูป ใน ${C.filter(c=>photos(c.id).length).length} กล้อง</p><div style="max-height:260px;overflow:auto;margin:8px 0"><label style="display:block"><input type="checkbox" id="call"> เลือกทั้งหมด</label>${C.filter(c=>photos(c.id).length).map(c=>`<label style="display:block;padding:2px 0"><input type="checkbox" data-csel="${c.id}" ${CSEL.has(c.id)?"checked":""}> <img src="${esc(photos(c.id)[0].u)}" alt="" loading="lazy" style="width:46px;height:30px;object-fit:cover;border-radius:6px;vertical-align:middle;border:1px solid var(--bd)"> <b>${c.ip||"ไม่มี IP"}</b> · ${c.id} · ${esc(c.loc)} <span class="mu">(${photos(c.id).length} รูป · ${esc(nvrOf(c))})</span></label>`).join("")}</div><button id="csdel">🗑 ลบรูปของกล้องที่เลือก (${CSEL.size})</button> <button id="csdl">⬇ ดาวน์โหลดที่เลือก (ZIP)</button> <button id="dlall">⬇ ดาวน์โหลดรูปทั้งหมด (ZIP แยกโฟลเดอร์ตามเครื่อง NVR)</button> <button id="delallx" style="color:var(--er)">🗑 ลบรูปทั้งหมดของทุกกล้อง</button></div>`;
+const OVT=[["cards","🧩 การ์ดสรุป"],["charts","📊 กราฟ"],["ipmap","🗺 แผนที่ IP"],["nvrtbl","🧾 ตารางตามเครื่อง NVR"],["issues","⚠️ ปัญหาที่ต้องแก้"]];
+function vOverview(){return `<div class="seg">${OVT.map(o=>`<button data-ov="${o[0]}" class="${OV===o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`+({cards:ovCards,charts:ovCharts,ipmap:ovIpmap,nvrtbl:ovNvr,issues:ovIssues}[OV]||ovCards)()}
+const DCOL=["#06b6d4","#6366f1","#a855f7","#f59e0b","#10b981","#ef4444","#ec4899","#84cc16","#0ea5e9","#f97316"];
+function donut(data,title){const tot=data.reduce((a,d)=>a+d[1],0)||1,R=54,Cc=2*Math.PI*R;let off=0;
+ const segs=data.map((d,i)=>{const len=d[1]/tot*Cc,s=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${DCOL[i%DCOL.length]}" stroke-width="22" stroke-dasharray="${len} ${Cc-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join("");
+ return `<div class="card"><h2>${title}</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 140 140" width="150" height="150" style="color:var(--tx)">${segs}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${tot}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">ทั้งหมด</text></svg><div style="font-size:13px;min-width:160px">${data.map((d,i)=>`<div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${DCOL[i%DCOL.length]};margin-right:6px"></i>${esc(d[0])} · ${d[1]} (${Math.round(d[1]/tot*100)}%)</div>`).join("")}</div></div></div>`}
+function ovCharts(){const cams=C.filter(c=>c.k==="cam"),cnt=f=>{const m={};cams.forEach(c=>{const k=f(c);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const wp=cams.filter(c=>photos(c.id).length).length,per=scrs.map(s=>{const L=cams.filter(c=>c.s===s);return[s,L.length,L.filter(c=>photos(c.id).length).length]}),mx=Math.max(1,...per.map(x=>x[1]));
+ return `<div class="g2">${donut(cnt(vend),"สัดส่วนผู้ผลิต")}${donut(cnt(c=>status(c)),"สถานะการใช้งาน")}${donut([["มีรูปแล้ว",wp],["ยังไม่มีรูป",cams.length-wp]],"ความคืบหน้ารูปภาพ")}${donut(cnt(c=>nvrOf(c)),"กล้องต่อเครื่อง NVR")}${Object.keys(net()).length?donut(cnt(c=>{const r=netOf(c.ip);return r?(r.ok?"ออนไลน์":"ออฟไลน์"):"ยังไม่ตรวจ"}),"ผลตรวจออนไลน์ล่าสุด"):""}</div><div class="card"><h2>กล้องต่อจอ: มีรูป / ยังไม่มีรูป</h2>${per.map(x=>`<div class="br" style="grid-template-columns:200px 1fr 70px"><span class="bl" title="${esc(nvrScr(x[0]))}">จอ ${x[0]} · ${esc(nvrScr(x[0]))}</span><span class="bt" style="display:flex"><i style="width:${x[2]/mx*100}%;background:#22c55e"></i><i style="width:${(x[1]-x[2])/mx*100}%;background:#cbd5e1"></i></span><span class="bv">${x[2]}/${x[1]}</span></div>`).join("")}</div>`}
+function ovIpmap(){const subs={},ent=(ip,o)=>{const p=String(ip||"").split(".");if(p.length!==4)return;const k=p.slice(0,3).join("."),d=+p[3];subs[k]=subs[k]||{};(subs[k][d]=subs[k][d]||[]).push(o)};
+ C.forEach(c=>{if(c.k==="cam")ent(c.ip,{c})});N.forEach(n=>ent(n.ip,{n}));
+ const col=L=>!L?"var(--sf2)":L.length>1?"#ef4444":L[0].n?"#a855f7":photos(L[0].c.id).length?"#22c55e":"#38bdf8";
+ return `<div class="card"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">${[["#38bdf8","กล้อง (ยังไม่มีรูป)"],["#22c55e","กล้องที่มีรูป"],["#ef4444","IP ซ้ำ"],["#a855f7","เครื่อง NVR"],["var(--sf2)","ว่าง"]].map(x=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${x[0]};border:1px solid var(--bd);margin-right:4px;vertical-align:-2px"></i>${x[1]}</span>`).join("")}<span class="mu">คลิกช่องเพื่อเปิดกล้อง</span></div></div>${Object.keys(subs).sort().map(k=>`<div class="card" style="margin-top:12px"><h2>${k}.0/24 <span class="mu" style="font-weight:400;font-size:12px">ใช้ ${Object.keys(subs[k]).length} ที่อยู่</span></h2><div class="ipg">${Array.from({length:256},(_,d)=>{const L=subs[k][d],cam=L&&L.find(x=>x.c);return `<button class="ic" style="background:${col(L)};color:${L&&(L.length>1||L[0].n)?"#fff":"#0f172a"}" title="${k}.${d}${L?" · "+L.map(x=>x.c?x.c.id+" "+x.c.loc:"NVR "+x.n.name).join(" / "):" · ว่าง"}" ${cam?`data-open="${cam.c.id}"`:""}>${d}</button>`}).join("")}</div></div>`).join("")}`}
+function ovNvr(){const all=[...new Set([...scrs,...N.map(n=>String(n.s))])].sort(scrCmp),T=[0,0,0,0,0];
+ const rows=all.map(s=>{const L=C.filter(c=>c.s===s&&c.k==="cam"),p=L.filter(c=>photos(c.id).length).length,nm=L.filter(c=>!c.mac).length,dp=L.filter(dup).length,off=L.filter(c=>status(c)!=="ใช้งานอยู่").length,pc=L.length?Math.round(p/L.length*100):0;T[0]+=L.length;T[1]+=p;T[2]+=nm;T[3]+=dp;T[4]+=off;
+  return `<tr><td>${nbS(s)}</td><td>${N.filter(n=>String(n.s)===s).map(n=>n.ip).join(" / ")||"-"}</td><td>${L.length}</td><td>${p}</td><td style="min-width:150px"><span class="bt" style="display:block;margin-bottom:3px"><i style="width:${pc}%"></i></span>${pc}%</td><td style="white-space:normal">${esc([...new Set(L.map(vend))].join(", ")||"-")}</td><td>${nm}</td><td>${dp}</td><td>${off}</td></tr>`}).join("");
+ return `<div class="tw"><table><thead><tr><th>เครื่อง NVR</th><th>IP เครื่อง</th><th>กล้อง</th><th>มีรูป</th><th>ความคืบหน้ารูป</th><th>ผู้ผลิต</th><th>ไม่มี MAC</th><th>IP ซ้ำ</th><th>ไม่ใช้งาน</th></tr></thead><tbody>${rows}<tr style="font-weight:700"><td>รวม</td><td></td><td>${T[0]}</td><td>${T[1]}</td><td></td><td></td><td>${T[2]}</td><td>${T[3]}</td><td>${T[4]}</td></tr></tbody></table></div>`}
+function ovIssues(){const cams=C.filter(c=>c.k==="cam"),dups=Object.keys(ipc).filter(k=>ipc[k]>1),lst=(t,L,cl)=>`<div class="card"><h2>${t} (${L.length})</h2>${L.map(c=>chip(c,cl)).join("")||"ไม่พบ"}</div>`;
+ const nv=N.filter(n=>ipc[n.ip]).map(n=>`<div>NVR ${esc(n.name)} (${n.ip}) ซ้ำกับ ${C.filter(c=>c.ip===n.ip).map(c=>chip(c,"er")).join("")}</div>`).join("")+N.filter(n=>nflag(n).includes("URL ไม่ตรงกับ IP")).map(n=>`<div>${esc(n.name)}: URL ไม่ตรงกับ IP ${n.ip}</div>`).join("");
+ return `<div class="g2"><div class="card"><h2>IP ซ้ำ (${dups.length})</h2>${dups.map(ip=>`<div><b>${ip}</b> ${C.filter(c=>c.ip===ip).map(c=>chip(c,"er")).join("")}</div>`).join("")||"ไม่พบ"}</div><div class="card"><h2>NVR ที่ควรตรวจ</h2>${nv||"ไม่พบ"}</div>${lst("เกินกำหนดบำรุงรักษา",cams.filter(c=>nxt(c.id)&&dd(nxt(c.id))<0),"er")}${lst("สถานะผิดปกติ",cams.filter(c=>status(c)!=="ใช้งานอยู่"),"wn")}${lst("ไม่มี IP",C.filter(c=>!c.ip),"er")}${lst("ไม่มี MAC/ผู้ผลิต",cams.filter(c=>!c.mac),"wn")}${lst("ยังไม่มีรูป",cams.filter(c=>!photos(c.id).length),"")}${lst("แถวที่ไม่ใช่กล้อง",C.filter(c=>c.k!=="cam"),"")}</div>${cardFill()}`}
+const phCell=c=>{const ps=photos(c.id),lu=liveUrl(c.ip);if(!ps.length&&!lu)return`<span class="mu">📷 —</span>`;return`<span style="display:inline-flex;align-items:center;gap:6px"><img src="${esc(lu||ps[0].u)}" alt="" loading="lazy" draggable="false" style="width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)"><b style="font-size:12px">${lu?"สด":"×"+ps.length}</b></span>`};
+const wUrl=w=>{const u=w.url||w.ip;return u?(/^https?:\/\//i.test(u)?u:"http://"+u):""};
+let FULL=false,TOPO="all",MST="",MDUE="",MNET="",NETQUIET=false,DIAG=null,NETAUTO=false,MSEL=new Set(),ML=[];
+const MTT=["ตรวจเช็กทั่วไป","ทำความสะอาด","ซ่อม","เปลี่ยนอุปกรณ์","ปรับตั้งค่า/มุมกล้อง","อื่นๆ"];
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
+const dd=s=>Math.round((new Date(s)-new Date(today()))/864e5);
+const mtRecs=id=>(info(id).mt||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+const mtLast=id=>{const r=mtRecs(id)[0];return r?r.d:""};
+const nxt=id=>info(id).nx||"";
+const dueTag=id=>{const n=nxt(id);if(!n)return`<span class="mu">ไม่กำหนด</span>`;const d=dd(n);return d<0?`<span class="stb" style="--c:#dc2626">เกินกำหนด ${-d} วัน</span>`:d<=30?`<span class="stb" style="--c:#f59e0b">อีก ${d} วัน (${n})</span>`:`<span class="stb" style="--c:#16a34a">${n}</span>`};
+const mFields=()=>`<div class="mform"><select id="mt-t">${MTT.map(x=>`<option>${x}</option>`).join("")}</select><input id="mt-d" type="date" value="${today()}"><input id="mt-w" placeholder="ผู้ดำเนินการ"><input id="mt-c" type="number" min="0" placeholder="ค่าใช้จ่าย (บาท)"><input id="mt-n" placeholder="รายละเอียด" style="grid-column:1/-1"><select id="mt-m" style="grid-column:1/-1"><option value="0">ไม่กำหนดรอบถัดไป</option><option value="3">รอบถัดไป +3 เดือน</option><option value="6" selected>รอบถัดไป +6 เดือน</option><option value="12">รอบถัดไป +12 เดือน</option></select></div>`;
+const mtBox=id=>{const rs=mtRecs(id);return `<h2 style="margin-top:12px">🛠 การบำรุงรักษา</h2><p style="font-size:13px">ล่าสุด: <b>${mtLast(id)||"-"}</b> · ครบกำหนดถัดไป: ${dueTag(id)}</p>${rs.length?`<div style="max-height:150px;overflow:auto;font-size:13px">${rs.map(r=>`<div style="display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--bd);padding:3px 0"><b>${esc(r.d)}</b><span class="stb" style="--c:#6366f1">${esc(r.t)}</span><span style="flex:1">${esc(r.n||"")}${r.w?` <span class="mu">· ${esc(r.w)}</span>`:""}${r.c?` <span class="mu">· ${esc(r.c)} บาท</span>`:""}</span><button class="ab" data-mdel="${esc(r.i)}">🗑</button></div>`).join("")}</div>`:`<p class="mu">ยังไม่มีประวัติ</p>`}${mFields()}<p><button id="mt-add" data-id="${id}">＋ บันทึกการบำรุงรักษา</button></p>`};
+const mRec=()=>({d:$("#mt-d").value||today(),t:$("#mt-t").value,n:$("#mt-n").value.trim(),w:$("#mt-w").value.trim(),c:$("#mt-c").value.trim()});
+function mtAdd(ids,rec,mon){ids.forEach(id=>{const o=mem[id]=mem[id]||{};o.photos=o.photos||[];o.mt=(o.mt||[]).concat([Object.assign({i:Date.now()+"_"+Math.random().toString(36).slice(2,7)},rec)]);if(mon>0)o.nx=addM(rec.d,mon);save(id)})}
+function openMtBulk(){const n=MSEL.size;if(!n){toast("ติ๊กเลือกกล้องก่อน");return}$("#mb").innerHTML=`<div class="top"><h2 style="flex:1;font-size:17px">🛠 บันทึกการบำรุงรักษา ${n} กล้อง</h2><button data-close>✕</button></div>${mFields()}<p><label><input type="checkbox" id="mt-ok"> ตั้งสถานะเป็น "ใช้งานอยู่" หลังบันทึก</label></p><button id="mt-addb">＋ บันทึกให้ทุกกล้องที่เลือก</button>`;$("#md").hidden=false}
+const MG={net:c=>{const r=netOf(c.ip);return r?(r.ok?2:1):0},id:c=>c.id,nvr:c=>nvrOf(c),loc:c=>c.loc||"",ip:c=>ipn(c.ip),st:c=>status(c),last:c=>mtLast(c.id),nx:c=>nxt(c.id)||"9999",cnt:c=>mtRecs(c.id).length};
+function vMaint(){const cams=F().filter(c=>c.k==="cam"),all=C.filter(c=>c.k==="cam"),cnt=s=>all.filter(c=>status(c)===s).length,over=c=>nxt(c.id)&&dd(nxt(c.id))<0,soon=c=>nxt(c.id)&&dd(nxt(c.id))>=0&&dd(nxt(c.id))<=30;
+ const L=cams.filter(c=>(!MST||status(c)===MST)&&(!MDUE||(MDUE==="over"?over(c):MDUE==="soon"?soon(c):MDUE==="none"?!nxt(c.id):mtRecs(c.id).length===0))&&(!MNET||(MNET==="on"?(netOf(c.ip)||{}).ok===true:MNET==="off"?(netOf(c.ip)||{}).ok===false:!netOf(c.ip))));ML=L.map(c=>c.id);
+ const kp=ST.map(s=>[s,cnt(s),`data-mst="${s}"`]).concat([["เกินกำหนดบำรุงรักษา",all.filter(over).length,'data-mdue="over"'],["ครบกำหนดใน 30 วัน",all.filter(soon).length,'data-mdue="soon"']]);
+ const seg=(a,k,cur)=>`<div class="seg">${a.map(o=>`<button ${k}="${o[0]}" class="${cur===o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`;
+ return `<div class="kp">${kp.map(k=>`<div class="card" ${k[2]} style="cursor:pointer"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("")}</div>${seg([["","ทุกสถานะ"]].concat(ST.map(s=>[s,s])),"data-mst",MST)}${seg([["","ทุกกำหนด"],["over","เกินกำหนด"],["soon","ครบใน 30 วัน"],["none","ไม่กำหนดรอบ"],["nolog","ยังไม่เคยบำรุงรักษา"]],"data-mdue",MDUE)}
+<p><select id="mb-st">${ST.map(s=>`<option>${s}</option>`).join("")}</select> <button id="mb-apply">เปลี่ยนสถานะที่เลือก (${MSEL.size})</button> <button id="mb-log">🛠 บันทึกการบำรุงรักษาที่เลือก (${MSEL.size})</button> <span class="mu">แสดง ${L.length} กล้อง · ปุ่มส่งออก CSV ด้านบนจะได้ประวัติการบำรุงรักษา</span></p>
+<div class="tw"><table><thead><tr><th><input type="checkbox" id="mall" ${L.length&&L.every(c=>MSEL.has(c.id))?"checked":""}></th>${hd("mt",[["id","รหัส"],["nvr","เครื่อง NVR"],["loc","ตำแหน่ง"],["ip","IP"],["st","สถานะ"],["last","บำรุงรักษาล่าสุด"],["nx","ครบกำหนดถัดไป"],["cnt","ครั้ง"]])}<th></th></tr></thead><tbody>${srt("mt",L,MG).map(c=>`<tr><td><input type="checkbox" data-msel="${c.id}" ${MSEL.has(c.id)?"checked":""}></td><td>${c.id}</td><td>${nvrBadge(c)}</td><td>${esc(c.loc)}</td><td>${c.ip||"-"}</td><td>${sel(c.id,"st",ST,status(c))}</td><td>${mtLast(c.id)||"-"}</td><td>${dueTag(c.id)}</td><td>${mtRecs(c.id).length}</td><td><button class="ab" data-open="${c.id}">📋 ประวัติ / บันทึก</button></td></tr>`).join("")}</tbody></table></div>`}
+function csvM(){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=[["รหัส","IP","ตำแหน่ง","เครื่อง NVR","สถานะปัจจุบัน","วันที่","ประเภท","รายละเอียด","ผู้ดำเนินการ","ค่าใช้จ่าย (บาท)","ครบกำหนดถัดไป"]];
+ C.forEach(c=>{if(c.k!=="cam")return;const rs=mtRecs(c.id);if(!rs.length)rows.push([c.id,c.ip,c.loc,nvrOf(c),status(c),"","","","","",nxt(c.id)]);rs.forEach(r=>rows.push([c.id,c.ip,c.loc,nvrOf(c),status(c),r.d,r.t,r.n,r.w,r.c,nxt(c.id)]))});return"\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")}
+const net=()=>(mem["NET-1"]&&mem["NET-1"].ips)||{},netOf=ip=>net()[ip]||null,netAt=()=>(mem["NET-1"]&&mem["NET-1"].at)||"";
+const netBadge=ip=>{const r=netOf(ip);return r?(r.ok?`<span class="stb" style="--c:#16a34a" title="${esc((r.at||"")+(r.u?" · uptime 24 ชม. "+r.u+"%":""))}">● ออนไลน์${r.ms?" "+r.ms+"ms":""}</span>`:`<span class="stb" style="--c:#dc2626" title="${esc((r.at||"")+(r.u?" · uptime 24 ชม. "+r.u+"%":""))}">● ออฟไลน์${r.s?" ตั้งแต่ "+esc(String(r.s).slice(5,16)):""}</span>`):`<span class="mu">ยังไม่ตรวจ</span>`};
+const netDot=ip=>{const r=netOf(ip);return r?`<span title="${r.ok?"ออนไลน์":"ออฟไลน์"} ${esc(r.at||"")}" style="color:${r.ok?"#16a34a":"#dc2626"}">●</span>`:""};
+const netCard=()=>{const ks=Object.keys(net()),lan=!!window.__LAN;return `<div style="margin-bottom:6px"><p style="margin:0 0 8px"><b>${lan?"🟢 กำลังตรวจอัตโนมัติตลอดเวลา":"⚪ ยังไม่ได้ตรวจอัตโนมัติ"}</b> · ผลล่าสุด: <b>${netAt()||"ยังไม่มี"}</b> (${ks.length} IP)</p>${lan?`<p class="mu" style="font-size:13px">เปิดหน้านี้จากเครื่องกลางที่รัน <code>cctv_monitor.py</code> ระบบตรวจ ping และพอร์ตกล้องให้เองต่อเนื่อง จุดสีอัปเดตอัตโนมัติ ไม่ต้องนำเข้าไฟล์ · ถ้าจุดไม่ขึ้นหรือแดงทั้งหมด <a href="/diag${location.search}" target="_blank">เปิดหน้าตรวจวินิจฉัย</a></p>`:`<div class="mu" style="font-size:13px;line-height:1.75"><b>ตั้งให้ตรวจอัตโนมัติตลอดเวลา (ตรวจจริง):</b><br>1) เอาไฟล์ <code>cctv_monitor.py</code> และ <code>cctv-manager.html</code> ไว้โฟลเดอร์เดียวกันบนเครื่องในเครือข่ายเดียวกับกล้อง<br>2) กด <b>💾 สำรองข้อมูลทั้งหมด</b> ในเมนู ⋯ ได้ไฟล์ <code>cctv_backup.zip</code> แล้วรัน <code>python cctv_monitor.py --restore cctv_backup.zip</code> (ย้ายข้อมูลและรูปเดิมมาครั้งเดียว)<br>3) ครั้งต่อไปรัน <code>python cctv_monitor.py</code> (แตกไฟล์ทั้งหมดไว้โฟลเดอร์ถาวร เช่น <code>C:\\cctv</code> อย่ารันจากในไฟล์ zip) แล้วเปิด <code>http://localhost:8088</code> บนเครื่องนั้น หรือ <code>http://IPเครื่องกลาง:8088</code> จากเครื่องอื่น <b>(ไม่ใช่หน้านี้บน claude.ai)</b><br><br>เว็บบน claude.ai ติดต่อเครือข่ายภายในโดยตรงไม่ได้ จึงตรวจเองไม่ได้ ถ้ายังไม่ตั้ง ใช้นำเข้าผลตรวจด้วยมือแทนได้ด้านล่าง</div>`}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button id="net-ips">⬇ ดาวน์โหลดรายการ IP (CSV)</button><button id="net-pick">📂 นำเข้าผลตรวจ (CSV/JSON)</button><button id="net-clip">📋 วางจากคลิปบอร์ด</button><input id="net-f" type="file" accept=".csv,.json,.txt" hidden><label><input type="checkbox" id="net-auto" ${NETAUTO?"checked":""}> ตั้งสถานะ ออฟไลน์ / ใช้งานอยู่ ตามผลตรวจ (ถามยืนยันก่อน)</label><button class="ab" id="net-clr">ล้างผลตรวจ</button></div><details style="margin-top:8px"><summary>หรือวางผลตรวจที่นี่</summary><textarea id="net-t" placeholder="ip,online,ms,via,checked_at"></textarea><button id="net-go">นำเข้า</button></details></div>`};
+function ipsCsv(){const m={},q=v=>'"'+String(v).replace(/"/g,'""')+'"',add=(ip,l)=>{if(ip)(m[ip]=m[ip]||[]).push(l)};C.forEach(c=>{if(c.k==="cam")add(c.ip,c.id+" "+c.loc)});add(gwIp(),"Gateway / Core Switch");P.forEach(p=>add(p.ip,"PC "+p.name+" ("+(p.dept||"")+")"));N.forEach(n=>add(n.ip,"NVR "+n.name));W.forEach(w=>add(w.ip,"WL "+(w.lb||"")));return"\ufeff"+["ip,name"].concat(Object.keys(m).sort((a,b)=>ipn(a)-ipn(b)).map(ip=>q(ip)+","+q(m[ip].join(" / ")))).join("\n")}
+function netImport(txt){let rows=[];txt=String(txt||"").trim();if(!txt){toast("ไม่มีข้อมูล");return}const ok1=v=>/^(1|true|yes|online|up)$/i.test(String(v==null?"":v)),rx=/^\d{1,3}(\.\d{1,3}){3}$/;
+ try{if(txt[0]==="["||txt[0]==="{"){let j=JSON.parse(txt);if(!Array.isArray(j))j=j.results||j.items||[];rows=j.map(r=>({ip:String(r.ip||"").trim(),ok:ok1(r.online!=null?r.online:r.ok),ms:+r.ms||0,via:r.via||"",at:r.checked_at||r.at||"",since:r.since||"",up:r.uptime24!=null?String(r.uptime24):(r.up24!=null?String(r.up24):"")}))}
+  else txt.replace(/^\ufeff/,"").split(/\r?\n/).forEach(l=>{const c=l.split(",").map(s=>s.trim().replace(/^"|"$/g,""));if(rx.test(c[0]))rows.push({ip:c[0],ok:ok1(c[1]),ms:+c[2]||0,via:c[3]||"",at:c[4]||"",since:c[6]||"",up:c[7]||""})})}
+ catch(e){toast("อ่านข้อมูลไม่ได้: รูปแบบไม่ถูกต้อง");return}
+ rows=rows.filter(r=>rx.test(r.ip));if(!rows.length){toast("ไม่พบ IP ในข้อมูล");return}
+ const o=mem["NET-1"]=mem["NET-1"]||{};o.ips=Object.assign({},o.ips||{});let at="";rows.forEach(r=>{o.ips[r.ip]={ok:r.ok,ms:r.ms,via:r.via,at:r.at,s:r.since||"",u:r.up||""};if(r.at>at)at=r.at});o.at=at||(today()+" "+new Date().toTimeString().slice(0,5));save("NET-1");const lr=logFromRows(rows);
+ const plan=[];if(NETAUTO)C.forEach(c=>{if(c.k!=="cam"||!c.ip)return;const r=o.ips[c.ip];if(!r)return;const s=status(c);if(!r.ok&&s==="ใช้งานอยู่")plan.push([c.id,"ออฟไลน์"]);else if(r.ok&&s==="ออฟไลน์")plan.push([c.id,"ใช้งานอยู่"])});
+ render();toastQ("นำเข้า "+rows.length+" IP"+(lr==="skip"?" · ไม่บันทึก log (ออฟไลน์เกือบทั้งหมด น่าจะเป็นปัญหาที่เครื่องตรวจ)":lr&&(lr.opened||lr.closed)?" · log: ดับใหม่ "+lr.opened+" · กลับมา "+lr.closed:""));
+ if(plan.length){const dn=plan.filter(p=>p[1]==="ออฟไลน์").length,offR=rows.filter(r=>!r.ok).length/rows.length;
+  ask((offR>=.5?"⚠ ผลตรวจพบออฟไลน์ "+Math.round(offR*100)+"% ซึ่งมากผิดปกติ มักเกิดจากเครื่องที่รันสคริปต์เข้าถึงกล้องไม่ได้ ไม่ใช่กล้องดับจริง\n\n":"")+"จะเปลี่ยนสถานะกล้อง: ตั้ง ออฟไลน์ "+dn+" ตัว, กลับเป็น ใช้งานอยู่ "+(plan.length-dn)+" ตัว ใช่ไหม?").then(ok=>{if(ok){plan.forEach(p=>{const q=mem[p[0]]=mem[p[0]]||{};q.photos=q.photos||[];q.status=p[1];q.sa=p[1]==="ออฟไลน์"?1:0;save(p[0])});render();toast("เปลี่ยนสถานะแล้ว")}})}}
+const offNoProof=()=>C.filter(c=>c.k==="cam"&&status(c)==="ออฟไลน์"&&(!netOf(c.ip)||netOf(c.ip).ok));
+function bannerUpd(){const L=offNoProof(),dg=window.__LAN&&DIAG,p=[];
+ if(dg&&dg.guarded)p.push(`<div class="card" style="border-left:5px solid #dc2626;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>⛔ เครื่องกลางตรวจไม่พบอุปกรณ์เกือบทั้งหมด (${dg.offline}/${dg.total})</b><span class="mu" style="font-size:13px">มักแปลว่าเครื่องที่รัน cctv_monitor.py เข้าถึงวงเครือข่ายของกล้องไม่ได้ ไม่ใช่กล้องดับจริง จึงยังไม่แสดงสถานะ (จุดสีเทา)</span><a class="qa" style="padding:6px 12px" href="/diag${location.search}" target="_blank">🔍 ตรวจวินิจฉัย</a></div>`);
+ else if(dg&&dg.running&&!Object.keys(net()).length)p.push(`<div class="card" style="border-left:5px solid #94a3b8">⏳ กำลังตรวจรอบแรก ... จุดสีจะขึ้นเมื่อตรวจเสร็จ</div>`);
+ if(L.length)p.push(`<div class="card" style="border-left:5px solid #f59e0b;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>⚠ พบกล้อง ${L.length} ตัวที่สถานะเป็น "ออฟไลน์" แต่ไม่มีผลตรวจจริงรองรับ</b><span class="mu" style="font-size:13px">(อาจค้างมาจากการนำเข้าผลตรวจก่อนหน้า)</span><button id="fixoff">↩ ตั้งกลับเป็น "ใช้งานอยู่" ทั้งหมด</button></div>`);
+ $("#bn").innerHTML=p.join("")}
+document.addEventListener("paste",e=>{if(view()!=="maint"&&view()!=="outlog")return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;const x=(e.clipboardData&&e.clipboardData.getData("text"))||"";if(/\d+\.\d+\.\d+\.\d+/.test(x)){e.preventDefault();(/,(down|up)\s*$/m.test(x)||/"event"/.test(x))?logImport(x):netImport(x)}});
+const gwIp=()=>(mem["NET-1"]&&mem["NET-1"].gw)||"192.168.2.1";
+const stPill=c=>{const r=netOf(c.ip);let p=null;if(r)p=r.ok?["● ออนไลน์","#16a34a"]:["● ออฟไลน์","#dc2626"];else if(status(c)!=="ใช้งานอยู่")p=[status(c),STC[status(c)]||"#64748b"];return p?`<span class="spill" style="--c:${p[1]}">${esc(p[0])}</span>`:""};
+const tstate=(ip,st)=>{const r=netOf(ip);return r?(r.ok?"on":"off"):"unk"};
+const trunc=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s};
+const MCOL={on:"#16a34a",off:"#dc2626",unk:"#94a3b8"};
+let MAPS=null,MAPV={x:0,y:0,k:1,T:""},MDRAG=null;
+const ringsFor=n=>{const r=[];let left=n,rad=150;while(left>0){const cap=Math.max(6,Math.floor(2*Math.PI*rad/104)),m=Math.min(cap,left);r.push([rad,m]);left-=m;rad+=115}return r};
+const clusterR=n=>n?ringsFor(n).slice(-1)[0][0]+80:80;
+const ringPos=(cx,cy,n)=>{const o=[];ringsFor(n).forEach((r,ri)=>{for(let j=0;j<r[1];j++){const a=(ri%2?Math.PI/r[1]:0)+j*2*Math.PI/r[1]-Math.PI/2;o.push([cx+r[0]*Math.cos(a),cy+r[0]*Math.sin(a)])}});return o};
+function buildMap(T){const nodes=[],links=[],P=(mem["MAP-1"]&&mem["MAP-1"].pos)||{};
+ const add=n=>{const p=P[T+"|"+n.id];if(p){n.x=p[0];n.y=p[1]}nodes.push(n);return n};
+ const leafOf=c=>({id:"c:"+c.id,type:"leaf",label:c.ch+" "+trunc(c.loc,13),ip:c.ip||"ไม่มี IP",s:tstate(c.ip,status(c)),open:c.id});
+ const wleaf=w=>({id:"w:"+w.id,type:"leaf",label:trunc(w.lb||w.role,16),ip:w.ip,s:tstate(w.ip),wl:1,url:wUrl(w)});
+ const core={id:"core",type:"core",label:"แกนกลางเครือข่าย",ip:gwIp(),x:0,y:0};core.s=tstate(core.ip);
+ const fan=(hub,lv)=>{const ps=ringPos(hub.x,hub.y,lv.length);lv.forEach((n,i)=>{n.x=ps[i][0];n.y=ps[i][1];n.hub=hub.id;add(n);links.push([hub.id,n.id])})};
+ if(T==="wl"){add(core);fan(core,W.map(wleaf))}
+ else if(T==="all"){const used=new Set(),gs=[];
+  N.slice().sort((a,b)=>scrCmp(String(a.s),String(b.s))||a.no-b.no).forEach(n=>{const s=String(n.s),first=!used.has(s);used.add(s);gs.push({id:"h:"+n.id,hub:n,label:n.name,ip:n.ip,s:tstate(n.ip),lv:first?C.filter(c=>c.s===s&&c.k==="cam").sort((a,b)=>chnum(a)-chnum(b)).map(leafOf):[]})});
+  const orph=C.filter(c=>c.k==="cam"&&!used.has(c.s));if(orph.length)gs.push({id:"h:none",label:"ไม่ระบุ NVR",ip:"",s:"unk",lv:orph.map(leafOf)});
+  gs.push({id:"h:wl",label:"ไร้สาย ("+W.length+")",ip:"",s:"unk",lv:W.map(wleaf)});
+  const arcs=gs.map(g=>2*clusterR(g.lv.length)+70),tot=arcs.reduce((a,b)=>a+b,0),R=Math.max(560,tot/(2*Math.PI));let acc=0;
+  add(core);gs.forEach((g,i)=>{const th=(acc+arcs[i]/2)/tot*2*Math.PI-Math.PI/2;acc+=arcs[i];const h=add({id:g.id,type:"hub",label:g.label,ip:g.ip,s:g.s,x:R*Math.cos(th),y:R*Math.sin(th),go:g.hub?String(g.hub.s):"",url:g.hub?(g.hub.url||"http://"+g.hub.ip):""});links.push(["core",h.id]);fan(h,g.lv)})}
+ else{const nv=N.filter(n=>String(n.s)===T),n0=nv[0],h=add({id:"h:"+(n0?n0.id:"x"),type:"hub",label:nv.map(n=>n.name).join(" / ")||"จอที่ "+T,ip:n0?n0.ip:"",s:n0?tstate(n0.ip):"unk",x:0,y:0,url:n0?(n0.url||"http://"+n0.ip):""});fan(h,C.filter(c=>c.s===T&&c.k==="cam").sort((a,b)=>chnum(a)-chnum(b)).map(leafOf))}
+ return{nodes,links}}
+function nodeSvg(n){const t=n.type,sc=MCOL[n.s||"unk"],big=t==="core",lf=t==="leaf";
+ const icon=n.pc?`<rect x="-14" y="-12" width="28" height="19" rx="3" fill="#6aa9e0" stroke="#2c5d91" stroke-width="1.4"/><rect x="-11" y="-9" width="22" height="13" rx="1.5" fill="#cfe8ff"/><path d="M-5 11h10l2 4h-14z" fill="#9aa5b1" stroke="#5b6672" stroke-width="1.2"/>`:lf?`<rect x="-14" y="-11" width="28" height="19" rx="4" fill="#79aee3" stroke="#2f5f93" stroke-width="1.4"/><circle cx="0" cy="-1.5" r="5.2" fill="#e3f2ff" stroke="#2f5f93" stroke-width="1.4"/><rect x="-5" y="8" width="10" height="4" rx="1" fill="#2f5f93"/>`:`<rect x="${big?-26:-20}" y="${big?-15:-12}" width="${big?52:40}" height="${big?30:24}" rx="4" fill="#c9ccd1" stroke="#777d86" stroke-width="1.4"/>${[0,1,2,3,4,5].map(i=>`<rect x="${(big?-20:-15)+i*(big?8:6)}" y="${big?0:-1}" width="${big?5:4}" height="${big?7:6}" fill="#6b7280"/>`).join("")}`;
+ const h=lf?14:big?18:15,dx=lf?13:big?26:20,dy=lf?9:big?14:11,cl=lf?"lbl":"";
+ return `<g class="mn mn-${t}" data-nid="${esc(n.id)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><title>${esc(n.label)} · ${esc(n.ip||"")} · ${n.s==="on"?"ออนไลน์":n.s==="off"?"ออฟไลน์":"ยังไม่ตรวจ"}</title><rect x="-44" y="-16" width="88" height="${h+34}" fill="transparent"/>${icon}${n.nodot?"":`<circle cx="${dx}" cy="${dy}" r="6.5" fill="${sc}" stroke="#fff" stroke-width="2"/>`}<text class="${cl}" y="${h+14}" text-anchor="middle" style="font-size:${lf?11:big?14:13}px;${lf?"":"font-weight:700;"}fill:var(--tx)">${esc(n.label)}</text>${n.ip?`<text class="${cl}" y="${h+27}" text-anchor="middle" style="font-size:11px;fill:var(--mu)">${esc(n.ip)}</text>`:""}</g>`}
+function mapFit(){if(!MAPS||!MAPS.nodes.length)return;const xs=MAPS.nodes.map(n=>n.x),ys=MAPS.nodes.map(n=>n.y),x0=Math.min(...xs)-90,x1=Math.max(...xs)+90,y0=Math.min(...ys)-90,y1=Math.max(...ys)+90,k=Math.min(1100/(x1-x0),700/(y1-y0),1.25);MAPV={x:600-(x0+x1)/2*k,y:380-(y0+y1)/2*k,k,T:MAPS.T}}
+function vTopo(){const T=String(TOPO),M=buildMap(T);MAPS={T,nodes:M.nodes,links:M.links,by:Object.fromEntries(M.nodes.map(n=>[n.id,n]))};if(MAPV.T!==T)mapFit();
+ const ids=[["all","🌐 ทั้งระบบ"]].concat(scrs.map(s=>[s,"จอ "+s+" · "+trunc(nvrScr(s),14)]),[["wl","📡 ไร้สาย"]]),lv=M.nodes.filter(n=>n.type==="leaf"),n=s=>lv.filter(k=>k.s===s).length;
+ const lines=M.links.map(l=>{const a=MAPS.by[l[0]],b=MAPS.by[l[1]];return `<line data-a="${esc(l[0])}" data-b="${esc(l[1])}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`}).join("");
+ return `<div class="seg">${ids.map(o=>`<button data-topo="${o[0]}" class="${T===String(o[0])?"on":""}">${esc(o[1])}</button>`).join("")}</div><div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="stb" style="--c:#16a34a">● ออนไลน์ ${n("on")}</span><span class="stb" style="--c:#dc2626">● ออฟไลน์ ${n("off")}</span><span class="stb" style="--c:#94a3b8">ยังไม่ตรวจ ${n("unk")}</span><span class="mu" style="font-size:12px">ผลตรวจล่าสุด: ${netAt()||"ยังไม่เคยนำเข้า"}</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button data-mz="in">＋</button><button data-mz="out">－</button><button data-mz="fit">⤢ พอดีจอ</button><button id="map-reset">↺ จัดใหม่</button><label style="font-size:13px">IP แกนกลาง <input id="gw-ip" value="${esc(gwIp())}" style="width:120px"></label></span></div>
+<svg id="topo" class="topo${MAPV.k<.55?" lowz":""}" viewBox="0 0 1200 760"><g id="vp" transform="translate(${MAPV.x.toFixed(1)} ${MAPV.y.toFixed(1)}) scale(${MAPV.k.toFixed(3)})">${lines}${M.nodes.map(nodeSvg).join("")}</g></svg>
+<p class="mu" style="font-size:12px;margin:8px 0 0">ลากอุปกรณ์เพื่อย้าย (ลาก NVR = ย้ายทั้งกลุ่ม, กด Shift = ย้ายเฉพาะ NVR) · ลากพื้นหลังเพื่อเลื่อน · ล้อเมาส์เพื่อซูม · คลิกกล้องเพื่อดูรายละเอียด · คลิก NVR เพื่อเข้ากลุ่ม (ในมุมมองกลุ่มคลิกเพื่อเปิดหน้า NVR) · จุดเขียว = ออนไลน์ จุดแดง = ออฟไลน์ จุดเทา = ยังไม่ตรวจ</p></div>`}
+const mpt=e=>{const s=$("#topo"),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
+function mapApply(){const vp=$("#vp");if(!vp)return;vp.setAttribute("transform","translate("+MAPV.x+" "+MAPV.y+") scale("+MAPV.k+")");$("#topo").classList.toggle("lowz",MAPV.k<.55)}
+document.addEventListener("pointerdown",e=>{const s=e.target.closest&&e.target.closest("#topo");if(!s||!MAPS)return;const g=e.target.closest(".mn"),q=mpt(e);
+ if(g){const n=MAPS.by[g.dataset.nid],mem2=n.type==="hub"&&!e.shiftKey?MAPS.nodes.filter(x=>x===n||x.hub===n.id):[n],ids=new Set(mem2.map(m=>m.id));MDRAG={k:"node",n,mem:mem2,orig:mem2.map(m=>[m.x,m.y]),q,sx:e.clientX,sy:e.clientY,moved:false,els:mem2.map(m=>s.querySelector('.mn[data-nid="'+CSS.escape(m.id)+'"]')),lines:[...s.querySelectorAll("line")].filter(l=>ids.has(l.dataset.a)||ids.has(l.dataset.b))}}
+ else MDRAG={k:"pan",q,ox:MAPV.x,oy:MAPV.y,sx:e.clientX,sy:e.clientY,moved:false};
+ try{s.setPointerCapture(e.pointerId)}catch(er){}e.preventDefault()});
+document.addEventListener("pointermove",e=>{if(!MDRAG)return;if(Math.hypot(e.clientX-MDRAG.sx,e.clientY-MDRAG.sy)>4)MDRAG.moved=true;if(!MDRAG.moved)return;const q=mpt(e);
+ if(MDRAG.k==="pan"){MAPV.x=MDRAG.ox+q[0]-MDRAG.q[0];MAPV.y=MDRAG.oy+q[1]-MDRAG.q[1];mapApply();return}
+ const dx=(q[0]-MDRAG.q[0])/MAPV.k,dy=(q[1]-MDRAG.q[1])/MAPV.k;MDRAG.mem.forEach((m,i)=>{m.x=MDRAG.orig[i][0]+dx;m.y=MDRAG.orig[i][1]+dy;const el=MDRAG.els[i];if(el)el.setAttribute("transform","translate("+m.x.toFixed(1)+" "+m.y.toFixed(1)+")")});
+ MDRAG.lines.forEach(l=>{const a=MAPS.by[l.dataset.a],b=MAPS.by[l.dataset.b];l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y)})});
+document.addEventListener("pointerup",e=>{if(!MDRAG)return;const d=MDRAG;MDRAG=null;if(d.k!=="node")return;const n=d.n;
+ if(d.moved){const o=mem["MAP-1"]=mem["MAP-1"]||{pos:{}};o.pos=Object.assign({},o.pos||{});d.mem.forEach(m=>{o.pos[MAPS.T+"|"+m.id]=[+m.x.toFixed(1),+m.y.toFixed(1)]});save("MAP-1");return}
+ if(n.type==="leaf"){if(n.edit)openForm("pc",n.edit);else if(n.open)openModal(n.open);else if(n.url)window.open(n.url,"_blank","noopener")}
+ else if(n.type==="hub"){if(n.pcgo){PCT=n.pcgo;render()}else if(MAPS.T==="all"&&n.go){TOPO=n.go;render()}else if(n.url)window.open(n.url,"_blank","noopener")}});
+document.addEventListener("wheel",e=>{const s=e.target.closest&&e.target.closest("#topo");if(!s)return;e.preventDefault();const q=mpt(e),k0=MAPV.k,k1=Math.min(3,Math.max(.1,k0*(e.deltaY<0?1.15:1/1.15)));MAPV.x=q[0]-(q[0]-MAPV.x)*k1/k0;MAPV.y=q[1]-(q[1]-MAPV.y)*k1/k0;MAPV.k=k1;mapApply()},{passive:false});
+const SDOT={on:"#16a34a",off:"#dc2626",unk:"#94a3b8"};
+function vSCards(){const L=F().filter(c=>c.k==="cam"&&(!MNET||(MNET==="on"?(netOf(c.ip)||{}).ok===true:MNET==="off"?(netOf(c.ip)||{}).ok===false:!netOf(c.ip)))),filt=!!(S.q||S.scr||S.v||S.iss||MNET);
+ const all=[...new Set([...scrs,...N.map(n=>String(n.s))])].sort(scrCmp).filter(s=>!S.scr||s===S.scr);
+ const seg=`<div class="seg">${[["","ทุกผลตรวจ"],["on","● ออนไลน์"],["off","● ออฟไลน์"],["nc","ยังไม่ตรวจ"]].map(o=>`<button data-mnet="${o[0]}" class="${MNET===o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`;
+ const cards=all.map(s=>{const cs=L.filter(c=>c.s===s).sort((a,b)=>chnum(a)-chnum(b)),nv=N.filter(n=>String(n.s)===s),tot=C.filter(c=>c.s===s&&c.k==="cam").length;if(filt&&!cs.length)return"";
+  const st=cs.map(c=>tstate(c.ip,status(c))),on=st.filter(x=>x==="on").length,off=st.filter(x=>x==="off").length;
+  const nvh=nv.length?nv.map(n=>`<div class="nvb"><div class="nvt">🗄 เครื่องบันทึก (NVR) ${netBadge(n.ip)}</div><div>ชื่อ: <b>${esc(n.name)}</b></div><div>IP: <a class="lk" href="${esc(n.url||"http://"+n.ip)}" target="_blank" rel="noopener">${esc(n.ip)}</a></div><div class="auth">Auth: ${esc(n.pw||"-").split(" | ").join('<span class="sep"> | </span>')}</div></div>`).join(""):`<div class="nvb"><div class="nvt">🗄 เครื่องบันทึก (NVR)</div><div class="mu" style="font-style:italic">ยังไม่ได้ระบุ NVR ตรงกันในระบบ</div></div>`;
+  const rows=cs.map((c,i)=>{const sv=st[i],abn=status(c)!=="ใช้งานอยู่"&&status(c)!=="ออฟไลน์";return `<div class="chr" data-open="${c.id}" title="${sv==="on"?"ออนไลน์":sv==="off"?"ออฟไลน์":"ยังไม่ตรวจ"}"><span class="dot" style="background:${SDOT[sv]}"></span><span class="chn">${esc(c.ch)}</span>: <span class="chl">${esc(c.loc)}</span>${abn?stb(status(c)):""}<span class="chip2">${esc(c.ip||"ไม่มี IP")}</span></div>`}).join("");
+  return `<div class="sc"><div class="sch"><span style="font-size:20px">🖥</span><h3>จอที่ ${esc(s)}</h3>${on?`<span class="stb" style="--c:#16a34a">● ${on}</span>`:""}${off?`<span class="stb" style="--c:#dc2626">● ${off}</span>`:""}<span class="badge">${filt?cs.length+" / ":""}${tot} กล้อง</span></div>${nvh}${cs.length?`<div class="mu" style="font-size:13px;font-weight:600;margin:4px 0 6px">ช่องสัญญาณ (Channels):</div><div class="chs">${rows}</div>`:`<div class="mu" style="font-size:13px">ไม่มีช่องสัญญาณ</div>`}</div>`}).join("");
+ return `${seg}<p style="color:var(--er);font-size:13px;margin:0 0 10px">⚠ หน้านี้แสดงรหัสผ่าน NVR จริง ห้ามแชร์ลิงก์ให้ผู้ที่ไม่เกี่ยวข้อง · จุดสี: <span style="color:#16a34a">●</span> ออนไลน์ <span style="color:#dc2626">●</span> ออฟไลน์ <span style="color:#94a3b8">●</span> ยังไม่ตรวจ ${window.__LAN?"· ตรวจอัตโนมัติตลอดเวลา ล่าสุด "+(netAt()||"กำลังตรวจ..."):"· ยังไม่ตรวจอัตโนมัติ: เปิดหน้านี้จากเครื่องกลางที่รัน cctv_monitor.py (ดูวิธีที่เมนู ⋯ → ตรวจออนไลน์)"}</p><div class="sgrid">${cards||"<p class='mu'>ไม่พบรายการ</p>"}</div>`}
+let PCV="map",PCT="pc",PCQ="",PCS="";
+const dName=p=>p.dept||"ไม่ระบุแผนก",depts=()=>[...new Set(P.map(dName))];
+const PG={name:p=>p.name||"",ip:p=>ipn(p.ip),dept:p=>dName(p),net:p=>{const r=netOf(p.ip);return r?(r.ok?2:1):0},note:p=>p.note||""};
+function buildMapPC(T){const nodes=[],links=[],Pp=(mem["MAP-1"]&&mem["MAP-1"].pos)||{};
+ const add=n=>{const q=Pp[T+"|"+n.id];if(q){n.x=q[0];n.y=q[1]}nodes.push(n);return n};
+ const leafOf=p=>({id:"p:"+p.id,type:"leaf",pc:1,label:trunc(p.name,16),ip:p.ip||"ไม่มี IP",s:tstate(p.ip),edit:p.id});
+ const fan=(hub,lv)=>{const ps=ringPos(hub.x,hub.y,lv.length);lv.forEach((n,i)=>{n.x=ps[i][0];n.y=ps[i][1];n.hub=hub.id;add(n);links.push([hub.id,n.id])})};
+ if(T==="pc"){const gs=depts().map(d=>({d,lv:P.filter(p=>dName(p)===d).map(leafOf)})),arcs=gs.map(g=>2*clusterR(g.lv.length)+70),tot=arcs.reduce((a,b)=>a+b,0)||1,R=Math.max(520,tot/(2*Math.PI));let acc=0;
+  add({id:"core",type:"core",label:"สำนักงาน",ip:"",s:"unk",nodot:1,x:0,y:0});
+  gs.forEach((g,i)=>{const th=(acc+arcs[i]/2)/tot*2*Math.PI-Math.PI/2;acc+=arcs[i];const h=add({id:"h:"+g.d,type:"hub",label:g.d+" ("+g.lv.length+")",ip:"",s:"unk",nodot:1,pcgo:"pc:"+g.d,x:R*Math.cos(th),y:R*Math.sin(th)});links.push(["core",h.id]);fan(h,g.lv)})}
+ else{const d=T.slice(3),h=add({id:"h:"+d,type:"hub",label:d,ip:"",s:"unk",nodot:1,x:0,y:0});fan(h,P.filter(p=>dName(p)===d).map(leafOf))}
+ return{nodes,links}}
+function mapSvgHtml(M,T){MAPS={T,nodes:M.nodes,links:M.links,by:Object.fromEntries(M.nodes.map(n=>[n.id,n]))};if(MAPV.T!==T)mapFit();
+ const lines=M.links.map(l=>{const a=MAPS.by[l[0]],b=MAPS.by[l[1]];return `<line data-a="${esc(l[0])}" data-b="${esc(l[1])}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`}).join("");
+ return `<svg id="topo" class="topo${MAPV.k<.55?" lowz":""}" viewBox="0 0 1200 760"><g id="vp" transform="translate(${MAPV.x.toFixed(1)} ${MAPV.y.toFixed(1)}) scale(${MAPV.k.toFixed(3)})">${lines}${M.nodes.map(nodeSvg).join("")}</g></svg>`}
+function pcImport(txt){const rows=String(txt||"").split(/\r?\n/).map(l=>l.split(/[,\t]/).map(s=>s.trim().replace(/^"|"$/g,""))).filter(r=>r[0]&&!/^(ชื่อ|name)/i.test(r[0]));if(!rows.length){toast("ไม่มีข้อมูล");return}
+ let n=0;rows.forEach((r,i)=>{const ip=r[1]||"";if(ip&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return;if(P.some(p=>p.name===r[0]&&p.ip===ip))return;const id="PC-n"+Date.now()+"_"+i,o=mem[id]={photos:[],n:true,f:{name:r[0],ip,dept:r[2]||"",note:r[3]||""}};save(id);n++});
+ render();toast("นำเข้า "+n+" เครื่อง")}
+function vPCMap(){const ds=depts(),T=PCT==="pc"||ds.includes(PCT.slice(3))?PCT:"pc",st=p=>tstate(p.ip),cnt=L=>[L.filter(p=>st(p)==="on").length,L.filter(p=>st(p)==="off").length];
+ const chips=[["pc","🌐 ทุกแผนก",P]].concat(ds.map(d=>["pc:"+d,d,P.filter(p=>dName(p)===d)])).map(c=>{const k=cnt(c[2]);return `<button class="dpt ${T===c[0]?"on":""}" data-pct="${esc(c[0])}"><b>${esc(c[1])}</b><span class="dn">${c[2].length}</span>${k[0]?`<i style="background:#16a34a"></i>${k[0]}`:""}${k[1]?`<i style="background:#dc2626"></i>${k[1]}`:""}</button>`}).join("");
+ const vis=T==="pc"?P:P.filter(p=>dName(p)===T.slice(3)),k=cnt(vis),unk=vis.length-k[0]-k[1];
+ const head=`<div class="seg"><button data-pcv="map" class="${PCV==="map"?"on":""}">🗺 ผังเครือข่าย</button><button data-pcv="list" class="${PCV==="list"?"on":""}">📋 รายชื่อเครื่อง</button></div><div class="dpts">${chips}</div>`;
+ const stats=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="stb" style="--c:#16a34a">● ON ${k[0]}</span><span class="stb" style="--c:#dc2626">● OFF ${k[1]}</span><span class="stb" style="--c:#94a3b8">ยังไม่ตรวจ ${unk}</span><span class="mu" style="font-size:12px">ผลตรวจล่าสุด: ${netAt()||"ยังไม่เคยนำเข้า"} · ${vis.length} เครื่อง</span>`;
+ if(PCV==="map"){const M=buildMapPC(T);return head+`<div class="card">${stats}<span style="margin-left:auto;display:flex;gap:6px"><button data-mz="in">🔍＋ ซูมเข้า</button><button data-mz="out">🔍－ ซูมออก</button><button data-mz="fit">⤢ พอดีจอ</button><button id="map-reset">↺ จัดใหม่</button></span></div>${mapSvgHtml(M,T)}<p class="mu" style="font-size:12px;margin:8px 0 0">ลากเครื่องเพื่อย้าย (ลากสวิตช์แผนก = ย้ายทั้งแผนก) · ลากพื้นหลังเพื่อเลื่อน · ล้อเมาส์ซูม · คลิกแผนกเพื่อดูเฉพาะแผนก · คลิกเครื่องเพื่อแก้ไข · จุดเขียว = ON จุดแดง = OFF จุดเทา = ยังไม่ตรวจ (นำเข้าผลตรวจที่เมนูสถานะ/บำรุงรักษา)</p></div>`}
+ const q=PCQ.toLowerCase(),L=srt("pc",vis.filter(p=>(!PCS||(PCS==="on"?st(p)==="on":PCS==="off"?st(p)==="off":st(p)==="unk"))&&(!q||(p.name+" "+p.ip+" "+dName(p)+" "+(p.note||"")).toLowerCase().includes(q))),PG);
+ const seg=`<div class="seg">${[["","ทั้งหมด"],["on","● ON"],["off","● OFF"],["nc","ยังไม่ตรวจ"]].map(o=>`<button data-pcs="${o[0]}" class="${PCS===o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`;
+ return head+`<div class="card">${stats}<input id="pc-q" value="${esc(PCQ)}" placeholder="ค้นหาชื่อ / IP แล้วกด Enter" style="margin-left:auto;min-width:200px"></div>${seg}<div class="tw"><table><thead><tr>${hd("pc",[["name","ชื่อเครื่อง"],["ip","IP"],["dept","แผนก"],["net","สถานะ ON/OFF"],["note","หมายเหตุ"]])}<th></th></tr></thead><tbody>${L.map(p=>`<tr><td><b>💻 ${esc(p.name)}</b></td><td class="mono">${esc(p.ip||"-")}</td><td><span class="stb" style="--c:${DCOL[depts().indexOf(dName(p))%DCOL.length]}">${esc(dName(p))}</span></td><td>${netBadge(p.ip)}</td><td>${esc(p.note||"")}</td><td>${act(p.id)}</td></tr>`).join("")}</tbody></table></div><div class="card" style="margin-top:12px"><h2>นำเข้ารายชื่อเครื่อง (CSV)</h2><p class="mu" style="font-size:13px">วางข้อมูลทีละบรรทัด รูปแบบ <code>ชื่อเครื่อง,IP,แผนก</code> เช่น <code>PC-01,10.0.2.11,บัญชี</code> (เครื่องที่ชื่อและ IP ซ้ำกับที่มีอยู่จะข้าม)</p><textarea id="pc-imp" placeholder="ชื่อเครื่อง,IP,แผนก"></textarea><p><button id="pc-impgo">นำเข้า</button></p></div>`}
+let LOGR="30",LOGT="",LOGS="",LOGQ="";
+const logMin=()=>{const v=mem["LOG-1"]&&mem["LOG-1"].min;return v==null?30:+v};
+const lg=()=>(mem["LOG-1"]&&mem["LOG-1"].outs)||[];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nowStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
+const ptm=s=>{const v=new Date(String(s||"").replace(" ","T")).getTime();return isNaN(v)?0:v};
+const fmtDur=ms=>{if(!(ms>=0))return"-";const m=Math.floor(ms/6e4),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+" วัน "+(h%24)+" ชม.":h?h+" ชม. "+(m%60)+" นาที":m?m+" นาที":Math.max(0,Math.round(ms/1000))+" วินาที"};
+function logSave(arr){if(arr.length>2500){const keep=arr.filter(o=>!o.e),closed=arr.filter(o=>o.e).sort((a,b)=>ptm(b.s)-ptm(a.s)).slice(0,2500-keep.length);arr=keep.concat(closed)}const o=mem["LOG-1"]=mem["LOG-1"]||{};o.outs=arr;save("LOG-1")}
+function devOf(ip){const c=C.find(x=>x.k==="cam"&&x.ip===ip);if(c)return{t:"กล้อง",n:c.loc,sub:c.id+" · "+nvrOf(c)};const n=N.find(x=>x.ip===ip);if(n)return{t:"NVR",n:n.name,sub:""};const w=W.find(x=>x.ip===ip);if(w)return{t:"ไร้สาย",n:w.lb||w.role,sub:""};const p=P.find(x=>x.ip===ip);if(p)return{t:"คอม",n:p.name,sub:dName(p)};if(ip===gwIp())return{t:"แกนกลาง",n:"Core Switch",sub:""};return{t:"อื่นๆ",n:"-",sub:""}}
+function logFromRows(rows){const off=rows.filter(r=>!r.ok).length;if(rows.length>=5&&off>=.8*rows.length)return"skip";
+ const th=logMin()*6e4,L=lg().slice(),o0=mem["LOG-1"]=mem["LOG-1"]||{},pend=Object.assign({},o0.pend||{}),nw=nowStr();let opened=0,closed=0;
+ rows.forEach(r=>{const at=r.at||nw,open=L.find(o=>o.ip===r.ip&&!o.e);
+  if(!r.ok){if(open)return;const s=r.since||pend[r.ip]||at;pend[r.ip]=s;if(ptm(at)-ptm(s)>=th&&!L.some(o=>o.ip===r.ip&&o.s===s)){L.push({i:uid(),ip:r.ip,s,e:"",n:""});opened++;delete pend[r.ip]}}
+  else{delete pend[r.ip];if(open){if(!open.m&&ptm(at)-ptm(open.s)<th){L.splice(L.indexOf(open),1)}else{open.e=at;closed++}}}});
+ o0.pend=pend;logSave(L);return{opened,closed}}
+function logImport(txt){txt=String(txt||"").trim();let ev=[];
+ try{if(txt[0]==="["||txt[0]==="{"){let j=JSON.parse(txt);if(!Array.isArray(j))j=j.events||j.results||[];ev=j.map(r=>({ts:String(r.ts||r.time||"").slice(0,19),ip:String(r.ip||""),ev:String(r.event||"").toLowerCase()}))}
+  else txt.replace(/^\ufeff/,"").split(/\r?\n/).forEach(l=>{const c=l.split(",").map(s=>s.trim().replace(/^"|"$/g,""));if(/^\d{4}-\d\d-\d\d/.test(c[0])&&/^\d+\.\d+\.\d+\.\d+$/.test(c[1]||"")&&/^(down|up)$/i.test(c[3]||""))ev.push({ts:c[0].slice(0,19),ip:c[1],ev:c[3].toLowerCase()})})}catch(e){toast("อ่านข้อมูลไม่ได้");return}
+ ev=ev.filter(r=>r.ts&&/^\d+\.\d+\.\d+\.\d+$/.test(r.ip)&&(r.ev==="down"||r.ev==="up")).sort((a,b)=>a.ts.localeCompare(b.ts));if(!ev.length){toast("ไม่พบเหตุการณ์ (ใช้ไฟล์ events.csv จากบริการตรวจ)");return}
+ let L=lg().slice();const TH=logMin()*6e4;let op=0,cl=0;ev.forEach(r=>{const open=L.find(o=>o.ip===r.ip&&!o.e);if(r.ev==="down"){if(!open&&!L.some(o=>o.ip===r.ip&&o.s===r.ts)){L.push({i:uid(),ip:r.ip,s:r.ts,e:"",n:""});op++}}else if(open&&r.ts>=open.s){if(!open.m&&ptm(r.ts)-ptm(open.s)<TH){L.splice(L.indexOf(open),1)}else{open.e=r.ts;cl++}}});L=L.filter(o=>o.e||o.m||Date.now()-ptm(o.s)>=TH);
+ logSave(L);render();toast("นำเข้า log: ดับ "+op+" ครั้ง · กลับมา "+cl+" ครั้ง")}
+function logRows(){const now=Date.now(),cut=LOGR==="all"?0:now-(+LOGR)*864e5,q=LOGQ.toLowerCase();
+ return lg().map(o=>({o,d:devOf(o.ip),st:ptm(o.s),en:o.e?ptm(o.e):now})).filter(r=>r.o.m||r.en-r.st>=logMin()*6e4).filter(r=>(!r.o.e||r.st>=cut||LOGR==="all"||r.en>=cut)&&r.st>=(r.o.e?cut:0)&&(!LOGT||r.d.t===LOGT)&&(!LOGS||(LOGS==="open"?!r.o.e:!!r.o.e))&&(!q||(r.o.ip+" "+r.d.n+" "+r.d.sub+" "+(r.o.n||"")).toLowerCase().includes(q))).sort((a,b)=>b.st-a.st)}
+function csvLog(){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';return"\ufeff"+[["เริ่มดับ","กลับมา","ระยะเวลา (นาที)","ประเภท","อุปกรณ์","IP","รายละเอียด","สาเหตุ/หมายเหตุ"]].concat(logRows().map(r=>[r.o.s,r.o.e||"ยังดับอยู่",Math.round((r.en-r.st)/6e4),r.d.t,r.d.n,r.o.ip,r.d.sub,r.o.n||""])).map(a=>a.map(q).join(",")).join("\n")}
+const logBox=ip=>{if(!ip)return"";const rs=lg().filter(o=>o.ip===ip&&(o.m||(o.e?ptm(o.e):Date.now())-ptm(o.s)>=logMin()*6e4)).sort((a,b)=>ptm(b.s)-ptm(a.s));return `<h2 style="margin-top:12px">📜 ประวัติกล้องดับ (${rs.length} ครั้ง)</h2>${rs.length?`<div style="max-height:120px;overflow:auto;font-size:13px">${rs.slice(0,10).map(o=>`<div style="border-bottom:1px solid var(--bd);padding:3px 0"><b>${esc(o.s)}</b> → ${o.e?esc(o.e)+" · "+fmtDur(ptm(o.e)-ptm(o.s)):`<span class="stb" style="--c:#dc2626">ยังดับอยู่</span>`}${o.n?` <span class="mu">· ${esc(o.n)}</span>`:""}</div>`).join("")}</div>`:`<p class="mu">ไม่เคยบันทึกว่าดับ</p>`}`};
+function vOutLog(){const R=logRows(),open=R.filter(r=>!r.o.e).length,closed=R.filter(r=>r.o.e),tot=R.reduce((a,r)=>a+(r.en-r.st),0),mttr=closed.length?closed.reduce((a,r)=>a+(r.en-r.st),0)/closed.length:0;
+ const g={};R.forEach(r=>{const k=r.o.ip,x=g[k]=g[k]||{ip:k,d:r.d,n:0,ms:0};x.n++;x.ms+=r.en-r.st});const top=Object.values(g).sort((a,b)=>b.ms-a.ms).slice(0,8),mx=Math.max(1,...top.map(x=>x.ms));
+ const seg=(a,k,cur)=>`<div class="seg">${a.map(o=>`<button ${k}="${o[0]}" class="${cur===o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`;
+ const kp=[["ดับอยู่ตอนนี้",open,"er"],["ครั้งที่ดับ",R.length,"wn"],["เวลาดับรวม",fmtDur(tot),""],["เฉลี่ยต่อครั้ง (ที่กลับมาแล้ว)",closed.length?fmtDur(mttr):"-","ok"]];
+ return `<div class="kp">${kp.map(k=>`<div class="card ${k[2]}"><b style="font-size:${String(k[1]).length>8?20:30}px">${k[1]}</b><span>${k[0]}</span></div>`).join("")}</div>
+${seg([["1","วันนี้"],["7","7 วัน"],["30","30 วัน"],["90","90 วัน"],["all","ทั้งหมด"]],"data-lr",LOGR)}${seg([["","ทุกชนิด"],["กล้อง","กล้อง"],["NVR","NVR"],["ไร้สาย","ไร้สาย"],["คอม","คอม"]],"data-lt",LOGT)}${seg([["","ทั้งหมด"],["open","ยังดับอยู่"],["closed","กลับมาแล้ว"]],"data-ls",LOGS)}
+<div class="g2"><div class="card"><h2>ดับนานสุด / บ่อยสุด (ช่วงที่เลือก)</h2>${top.map(x=>bar((x.d.n&&x.d.n!=="-"?x.d.n:x.ip)+" · "+x.ip,x.ms,mx,x.n+" ครั้ง · "+fmtDur(x.ms))).join("")||'<span class="mu">ยังไม่มีเหตุการณ์</span>'}</div>
+<div class="card"><h2>นำเข้า / บันทึก log</h2><p class="mu" style="font-size:13px">log บันทึกเฉพาะอุปกรณ์ที่ดับต่อเนื่อง<b>เกิน ${logMin()} นาที</b> (ตรวจพบออฟไลน์ต่อเนื่องจากการนำเข้าหลายรอบ หรือบริการตรวจแจ้งว่าดับมานานเกินเกณฑ์) และจบเหตุการณ์เมื่อกลับมาออนไลน์ ส่วนที่ดับไม่ถึงเกณฑ์จะไม่ถูกบันทึก และนำเข้าประวัติละเอียดจากบริการตรวจได้ด้วยไฟล์ <code>events.csv</code></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="lg-pick">📂 นำเข้า events.csv</button><input id="lg-f" type="file" accept=".csv,.json,.txt" hidden><button class="ab" id="lg-clr">ล้าง log ทั้งหมด</button></div>
+<details id="lg-form" style="margin-top:8px"><summary>＋ บันทึกเหตุการณ์เอง</summary><div class="mform"><input id="lg-ip" list="lg-ips" placeholder="IP"><datalist id="lg-ips">${[...new Set(C.filter(c=>c.ip).map(c=>c.ip).concat(N.map(n=>n.ip),P.map(p=>p.ip).filter(Boolean)))].map(i=>`<option value="${i}">`).join("")}</datalist><input id="lg-s" type="datetime-local"><input id="lg-e" type="datetime-local"><input id="lg-n" placeholder="สาเหตุ / หมายเหตุ"></div><button id="lg-add">บันทึก</button> <span class="mu" style="font-size:12px">เว้นเวลา "จบ" ไว้ = ยังดับอยู่</span></details></div></div>
+<p><input id="lg-q" value="${esc(LOGQ)}" placeholder="ค้นหา IP / ชื่อ / สาเหตุ แล้วกด Enter" style="min-width:260px"> <label style="font-size:13px">บันทึกเฉพาะที่ดับเกิน <input id="lg-min" type="number" min="0" value="${logMin()}" style="width:70px"> นาที</label> <span class="mu" style="font-size:13px">แสดง ${R.length} เหตุการณ์ · ปุ่มส่งออก CSV ด้านบนได้ไฟล์ log</span></p>
+<datalist id="lcauses">${["ไฟดับ","สาย LAN / เสียบหลวม","สวิตช์ / PoE ขัดข้อง","อุปกรณ์เสีย","ซ่อมบำรุงตามแผน","ปัญหาเครือข่าย","ไม่ทราบสาเหตุ"].map(x=>`<option value="${x}">`).join("")}</datalist>
+<div class="tw"><table><thead><tr><th>เริ่มดับ</th><th>กลับมา</th><th>ระยะเวลา</th><th>ชนิด</th><th>อุปกรณ์</th><th>IP</th><th>สาเหตุ / หมายเหตุ</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.o.s)}</td><td>${r.o.e?esc(r.o.e):`<span class="stb" style="--c:#dc2626">ยังดับอยู่</span>`}</td><td>${fmtDur(r.en-r.st)}</td><td><span class="stb" style="--c:#6366f1">${esc(r.d.t)}</span></td><td style="white-space:normal">${esc(r.d.n)}<br><span class="mu" style="font-size:12px">${esc(r.d.sub)}</span></td><td class="mono">${esc(r.o.ip)}</td><td><input data-lnote="${r.o.i}" list="lcauses" value="${esc(r.o.n||"")}" placeholder="สาเหตุ" style="width:170px"></td><td>${r.o.e?"":`<button class="ab" data-lclose="${r.o.i}">✓ จบเหตุการณ์</button> `}<button class="ab" data-ldel="${r.o.i}">🗑</button></td></tr>`).join("")||'<tr><td colspan="8" class="mu">ยังไม่มีเหตุการณ์ — นำเข้าผลตรวจที่เมนูสถานะ/บำรุงรักษา เมื่อมีกล้องออฟไลน์จะถูกบันทึกที่นี่</td></tr>'}</tbody></table></div>`}
+document.addEventListener("click",e=>{const d=document.querySelector(".more");if(d&&d.open&&!(e.target.closest&&e.target.closest(".more summary")))d.open=false});
+const NAV=[["home","<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/></svg>","หน้าหลัก",[["home","สรุป"],["overview","รายงานละเอียด"]]],["cam","<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='6' width='13' height='12' rx='2.5'/><path d='M15.5 10.5l6-3.5v10l-6-3.5'/></svg>","กล้อง",[["scards","การ์ดรายจอ"],["table","ตาราง"],["screens","ภาพกล้อง"],["outlog","Log กล้องดับ"]]],["mt","<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/></svg>","บำรุงรักษา",[["maint","บำรุงรักษา"]]],["dev","<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='7' rx='2'/><rect x='3' y='13' width='18' height='7' rx='2'/><path d='M7 7.5h.01M7 16.5h.01'/></svg>","อุปกรณ์",[["nvr","เครื่อง NVR"],["wireless","ลิงก์ไร้สาย"]]],["img","<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2.5'/><circle cx='9' cy='10' r='1.8'/><path d='M21 16l-5-5-9 9'/></svg>","รูปภาพ",[["split","ตัดภาพจากจอ NVR"]]]],LASTV={};
+function renderNav(v){const g=NAV.find(x=>x[3].some(s=>s[0]===v))||NAV[0];LASTV[g[0]]=v;
+ $("#sb").classList.remove("open");$("#sbo").classList.remove("show");$("#sb").innerHTML='<div class="sbl"><span class="lg"></span><div><b>KTIS 3</b><small>ระบบบริหารจัดการกล้องวงจรปิด</small></div></div>'+NAV.map(x=>`<a href="#${LASTV[x[0]]||x[3][0][0]}" class="${x===g?"on":""}"><span class="sic">${x[1]}</span><span class="tx">${x[2]}</span></a>`).join("");
+ $("#pt").textContent=g[2];$("#sub").innerHTML=g[3].length>1?`<div class="subtabs">${g[3].map(s=>`<a href="#${s[0]}" class="${s[0]===v?"on":""}">${s[1]}</a>`).join("")}</div>`:`<div class="subtabs" style="border:0"><span style="padding:6px 0;color:var(--mu);font-weight:600">${g[3][0][1]}</span></div>`}
+function vHome(){const cams=C.filter(c=>c.k==="cam"),nt=Object.keys(net()).length,on=cams.filter(c=>(netOf(c.ip)||{}).ok===true).length,off=cams.filter(c=>(netOf(c.ip)||{}).ok===false).length,th=logMin()*6e4,
+ ol=lg().filter(o=>!o.e&&(o.m||Date.now()-ptm(o.s)>=th)).sort((a,b)=>ptm(a.s)-ptm(b.s)),od=cams.filter(c=>nxt(c.id)&&dd(nxt(c.id))<0),abn=cams.filter(c=>status(c)!=="ใช้งานอยู่"),np=cams.filter(c=>!photos(c.id).length).length;
+ const big=(ic,v,l,s,col,href,pct,pl)=>`<a class="bigk" href="${href}" style="--k:${col}"><div class="bt1"><span class="bi">${ic}</span><span class="bl1">${l}</span></div><b>${v}</b>${s?`<small>${esc(s)}</small>`:"<small>&nbsp;</small>"}<div class="pbar"><i style="width:${pct||0}%"></i></div><div class="pmeta"><span>${pct||0}%</span><span>${pl||""}</span></div></a>`,todo=[];
+ if(window.__LAN&&np===cams.length)todo.push(["📥","ยังไม่มีรูป/ข้อมูลเดิมในเครื่องกลางนี้","นำเข้าไฟล์สำรอง (ZIP) ที่ได้จากเว็บ claude.ai (เมนู ⋯ → สำรองข้อมูลทั้งหมด)","#home","นำเข้าไฟล์สำรอง"," data-impzip"]);
+ if(!window.__LAN&&np<cams.length)todo.push(["💾","ย้ายข้อมูลและรูปไปใช้งานที่ลิงก์เดียวบนเครื่องกลาง","กดสำรองข้อมูลเป็น ZIP แล้วนำเข้าที่หน้าของเครื่องกลาง (ลิงก์ที่ตรวจออนไลน์จริงอัตโนมัติ)","#home","สำรองข้อมูล"," data-bkp"]);
+ if(!nt&&!window.__LAN)todo.push(["📶","ยังไม่ได้ตรวจอัตโนมัติว่ากล้องออนไลน์หรือไม่","ต้องรัน cctv_monitor.py ที่เครื่องกลางในเครือข่าย แล้วเปิดเว็บจากเครื่องนั้น","#home","วิธีตั้งค่า",' data-netm']);
+ if(ol.length)todo.push(["🔴","ดับเกิน "+logMin()+" นาที "+ol.length+" จุด",ol.slice(0,3).map(o=>devOf(o.ip).n+" ("+fmtDur(Date.now()-ptm(o.s))+")").join(" · "),"#outlog","ดู log"]);
+ if(od.length)todo.push(["🛠","เกินกำหนดบำรุงรักษา "+od.length+" ตัว",od.slice(0,3).map(c=>c.loc).join(" · "),"#maint","ไปบำรุงรักษา"]);
+ if(abn.length)todo.push(["⚠️","สถานะไม่ปกติ "+abn.length+" ตัว",abn.slice(0,3).map(c=>c.loc+" ("+status(c)+")").join(" · "),"#maint","ดูสถานะ"]);
+ if(np)todo.push(["📷","ยังไม่มีรูป "+np+" กล้อง","ตัดรูปจากหน้าจอ NVR แล้วใส่ให้อัตโนมัติตาม IP","#split","ไปตัดภาพ"]);
+ const qa=[["🗂","การ์ดรายจอ","#scards"],["📋","รายการกล้อง","#table"],["🖥","ภาพกล้อง","#screens"],["🛠","บำรุงรักษา","#maint"],["📜","Log กล้องดับ","#outlog"],["✂️","ตัดภาพจากจอ NVR","#split"]];
+ return `<div class="bigks">${big("📹",cams.length,"กล้องทั้งหมด",N.length+" เครื่อง NVR","var(--ac)","#table",cams.length?Math.round(cams.filter(c=>photos(c.id).length).length/cams.length*100):0,"มีรูปแล้ว")}${big("🟢",nt?on:"-","ออนไลน์",nt?"ตรวจล่าสุด "+netAt():(window.__LAN?"กำลังตรวจครั้งแรก...":"ยังไม่ได้ตรวจ"),"#22c55e","#maint",on+off?Math.round(on/(on+off)*100):0,"ของที่ตรวจแล้ว")}${big("🔴",nt?off:"-","ออฟไลน์",ol.length?"ดับนานเกินเกณฑ์ "+ol.length+" จุด":"","#ef4444","#outlog",on+off?Math.round(off/(on+off)*100):0,"ของที่ตรวจแล้ว")}${big("🛠",od.length+abn.length,"ต้องดูแล","เกินกำหนด "+od.length+" · ผิดปกติ "+abn.length,"#f59e0b","#maint",cams.length?Math.round((od.length+abn.length)/cams.length*100):0,"ของกล้องทั้งหมด")}</div>
+<div class="card"><h2>วันนี้ต้องทำอะไร</h2>${todo.length?todo.map(x=>`<a class="todo" href="${x[3]}"${x[5]||""}><span class="ti">${x[0]}</span><span class="tt"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span><span class="tb">${x[4]} ›</span></a>`).join(""):`<p class="mu" style="margin:6px 0">✅ ไม่มีเรื่องที่ต้องจัดการ ทุกอย่างเรียบร้อย</p>`}</div>
+<div class="card" style="margin-top:12px"><h2>ทางลัด</h2><div class="qas">${qa.map(x=>`<a class="qa" href="${x[2]}"><span>${x[0]}</span>${x[1]}</a>`).join("")}</div></div>`}
+async function lanRestore(fs){let d=0,p=0;for(const f of fs){try{const r=await fetch("/api/restore"+location.search,{method:"POST",body:f});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();d+=j.docs;p+=j.photos}catch(e){toast("นำเข้าไม่สำเร็จ: "+(e.message||e));return}}toast("นำเข้าแล้ว: เอกสาร "+d+" · รูป "+p+" — กำลังโหลดใหม่");setTimeout(()=>location.reload(),1200)}
+const toastQ=m=>{if(!NETQUIET)toast(m)};
+function openNetModal(){$("#mb").innerHTML='<div class="top"><h2 style="flex:1;font-size:17px">📶 ตรวจกล้องออนไลน์จริง</h2><button data-close>✕</button></div>'+netCard();$("#md").hidden=false}
+async function backupAll(){if(!window.JSZip){toast("โหลดตัวบีบอัด ZIP ไม่สำเร็จ");return}const z=new JSZip(),docs={},seen=new Set();let n=0;Object.keys(mem).forEach(k=>{docs[k]=mem[k]});z.file("data.json",JSON.stringify({docs,exported:nowStr()}));
+ for(const k of Object.keys(mem))for(const p of(mem[k].photos||[]))if(p&&p.id&&!seen.has(p.id)){seen.add(p.id);try{z.file("photos/"+p.id+".jpg",await toBlob(p.u));n++}catch(e){}}
+ toast("กำลังบีบอัด "+n+" รูป...");const b=await z.generateAsync({type:"blob"});if(await dlSave("cctv_backup.zip",b))toast("ดาวน์โหลดไฟล์สำรองแล้ว ("+n+" รูป)")}
+let LIVE={},SNAPERR={},SNAPON=false,LIVEJ="";
+const KQ=location.search?"&"+location.search.slice(1):"";
+const liveUrl=ip=>{const L=ip&&LIVE[ip];return L?"/api/live/"+ip+".jpg?v="+encodeURIComponent(L.at)+KQ:""};
+async function refreshLive(force){try{const j=await(await fetch("/api/live.json"+location.search,{cache:"no-store"})).json(),s=JSON.stringify(j);if(force||s!==LIVEJ){LIVEJ=s;LIVE=j.live||{};SNAPERR=j.errors||{};SNAPON=!!j.enabled;render()}}catch(e){}}
+const liveBox=c=>{if(!c.ip)return"";const lu=liveUrl(c.ip);
+ if(!window.__LAN)return`<h2 style="margin-top:12px">📸 ภาพปัจจุบัน</h2><p class="mu" style="font-size:13px">ดึงภาพสดจากกล้องได้เมื่อเปิดหน้านี้จากเครื่องกลางที่รัน cctv_monitor.py</p>`;
+ return`<h2 style="margin-top:12px">📸 ภาพปัจจุบัน</h2>${lu?`<img src="${esc(lu)}" alt="" style="max-width:100%;border-radius:12px;border:1px solid var(--bd)"><p class="mu" style="font-size:12px;margin:4px 0">ดึงเมื่อ ${esc(LIVE[c.ip].at)}</p>`:`<p class="mu" style="font-size:13px">ยังไม่มีภาพสด${SNAPERR[c.ip]?" — "+esc(SNAPERR[c.ip]):SNAPON?"":" — ยังไม่ได้เปิดดึงภาพอัตโนมัติ (ตั้ง snapshot ใน cctv_monitor.json) แต่กดดึงเดี๋ยวนี้ได้"}</p>`}<p><button id="snapnow" data-ip="${esc(c.ip)}">🔄 ดึงภาพใหม่ตอนนี้</button></p>`};
+const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAACQCAMAAADQmBKKAAAB4FBMVEVeXleho2ignJOyMhyZZlXsnV87TFVUWmBfnazQnIkiLkByjVNIV15uqMQoS2Gqz+Xa4dpEVl7ZZkc7SlLSdDLQ1qm1XDzILRk7SVJsJB9odIKHe4uvw2k9gpxvfYZ2ws77gj8eMDxgRz5peoF+jpWKeW+t0bKXpa92hpSLmaWttLgtOEby9/ekq7BseYeuusNZa3U4RFG1xMyMlZfQ1ddXZnLQ6PNNWWXHyszzRxCEi5FDS1VrdHnrNwfs6edKVFskKzhlanO35PgrMzzy2MzO2+P2Zi3a8fuw2Ov149h3lafNubHxWSUbJC+WtshVd4r6dDfOlogxV27vxrT1VBrPORT4hk/Iw7uasbmWpJR6kph0hnTwd0qyd2zOiXTUpZaqV0vLJQ2qpZfzmG1SlqyMhngYHCaKeG8tTGREVFysmZCsZ1rouqqqtpS50trmy8NJW2K4wrXLSSnrqo4bOFB3jaFRg5iJl3GX1fbUQxjutZjtimaUS0SZVU1TbIIzaoWTqHOxhnNbcnhqpbmXRzuLrMLOVTTQqqQzY3v30rtWaFPTlHjlLgP4pXNQY22zSTRLi6WVxNfKZ0zUdldxtsuQZ1aTy+mqamK0xpbHemnnSiN3k3M7d5CNOTCOaWtWZW45SJQvAAAAoHRSTlPm/fb/9PwimvT///9o//f//zD/af////+i/+f///+g/////2eMjP/+/v7+///+/v4A/v7+/v7//v7+/v7+/v7+//7////+/v////////////7///////7///////7+///+///+//////8D////////A//+/////////////v7////////+//7//////v//M//////+//7//////v////5tNL9OEwAAKutJREFUeNqdnId/01bb981oge723vf9zHdpWRJaliIJy8J2hp3YOAnZqxkNhBAKoVD2bIHytozSUjr/1fd3XUceCen9PJ/3tCSOh/TVta9zjpw7uuf45p3/ve+Nla+/XsH4+urVqytzcwv7ld8fkhjdRzR0if7Udw5VVU11//7/9T+/2fvMub1oDh18DJA3Jnh8vb0yN/zR/D/kbBiGvPdgsuxX93EHbye9aer7/+2b/xbQb0QzMXGCx8TXX08MX1hal/9LHFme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";
+document.documentElement.style.setProperty("--logo","url("+LOGO+")");
+document.head.insertAdjacentHTML("beforeend",'<link rel="icon" type="image/png" href="'+LOGO+'"><link rel="apple-touch-icon" href="'+LOGO+'">');
+function applyTheme(x){document.documentElement.dataset.theme=x;try{localStorage.setItem("cctv_theme",x)}catch(e){}}
+function applyFz(z){document.documentElement.style.setProperty("--fz",z);try{localStorage.setItem("cctv_fz",z)}catch(e){}}
+const alertCount=()=>{const cams=C.filter(c=>c.k==="cam"),th=logMin()*6e4;return lg().filter(o=>!o.e&&(o.m||Date.now()-ptm(o.s)>=th)).length+cams.filter(c=>nxt(c.id)&&dd(nxt(c.id))<0).length+cams.filter(c=>status(c)!=="ใช้งานอยู่").length};
+function tickClock(){const e=$("#clk");if(e)e.textContent=new Date().toLocaleTimeString("th-TH",{hour12:false})}
+setInterval(tickClock,1000);try{const z=localStorage.getItem("cctv_fz");if(z)applyFz(z)}catch(e){}
+const act=id=>`<button class="ab" data-edit="${id}">✏ แก้ไข</button> <button class="ab" style="color:var(--er)" data-rm="${id}">🗑 ลบ</button>`;
+function fillF(){const vs=[...new Set(C.map(vend))].sort(),a=[$("#fs").value,$("#fv").value,$("#fi").value];
+ $("#fs").innerHTML='<option value="">ทุกจอ</option>'+scrs.map(s=>`<option value="${s}">จอที่ ${s} · ${esc(nvrScr(s))}</option>`).join("");
+ $("#fv").innerHTML='<option value="">ทุกผู้ผลิต</option>'+vs.map(v=>`<option>${esc(v)}</option>`).join("");
+ $("#fi").innerHTML='<option value="">ทุกสถานะ/ข้อสังเกต</option>'+Object.entries(ISS).map(e=>`<option value="${e[0]}">${e[1]}</option>`).join("");
+ $("#fs").value=a[0];$("#fv").value=a[1];$("#fi").value=a[2];$("#fo").innerHTML=NO.map(o=>`<option value="${o[0]}" ${o[0]===S.nord?"selected":""}>${o[1]}</option>`).join("")}
+function rebuild(){
+ const ap=b=>{const f=mem[b.id]&&mem[b.id].f;return f?Object.assign({},b,f):b},live=b=>!(mem[b.id]&&mem[b.id].del),BASE=new Set([...C0,...N0,...W0,...P0].map(x=>x.id)),uq=a=>{const s=new Set();return a.filter(x=>!s.has(x.id)&&s.add(x.id))},nw=p=>Object.keys(mem).filter(k=>k.startsWith(p)&&mem[k].n&&!BASE.has(k));
+ C=C0.concat(nw("CAM-").map(id=>({id,s:"",ch:"",loc:"",ip:"",v:"",mac:"",st:"ใช้งานอยู่",nt:"",up:"",k:"cam"}))).filter(live).map(ap);
+ N=N0.concat(nw("NVR-").map(id=>({id,no:0,name:"",ip:"",url:"",s:0,pw:""}))).filter(live).map(ap);
+ P=P0.concat(nw("PC-").map(id=>({id,name:"",ip:"",dept:"",note:""}))).filter(live).map(ap);
+ W=W0.concat(nw("WL-").map(id=>({id,ip:"",lb:"",role:"ตัวส่ง (AP)",ph:"",pw:"",nvr:"",url:""}))).filter(live).map(ap);
+ C=uq(C);N=uq(N);P=uq(P);W=uq(W);
+ ipc={};mcc={};C.forEach(c=>{if(c.ip)ipc[c.ip]=(ipc[c.ip]||0)+1;if(c.mac)mcc[c.mac]=(mcc[c.mac]||0)+1});
+ scrs=[...new Set(C.map(c=>c.s).filter(Boolean))].sort(scrCmp)}
+const FD={cam:[["loc","ตำแหน่ง"],["s","จอที่ (ตัวเลข)"],["nvr","ชื่อเครื่อง NVR (เว้นว่าง = ใช้ตามจอที่)"],["ch","ช่อง (เช่น CH1)"],["ip","IP"],["v","ผู้ผลิต"],["mac","MAC"],["st","สถานะ","sel"],["nt","หมายเหตุ","ta"]],nvr:[["name","ชื่อเครื่อง"],["s","จอที่ (ตัวเลข)"],["ip","IP"],["url","URL เข้าใช้งาน"],["pw","User / Password","ta"]],pc:[["name","ชื่อเครื่อง"],["ip","IP"],["dept","แผนก"],["note","หมายเหตุ","ta"]],wl:[["ip","IP"],["lb","ชื่อ / ตำแหน่ง"],["role","บทบาท","role"],["url","URL เข้าอุปกรณ์ (เว้นว่าง = http://IP)"],["ph","เฟส"],["nvr","ชื่อเครื่อง NVR ที่เกี่ยวข้อง"],["pw","User / Password","ta"]]};
+const kind=id=>id.startsWith("NVR-")?"nvr":id.startsWith("WL-")?"wl":id.startsWith("PC-")?"pc":"cam";
+const fnd=id=>({cam:C,nvr:N,wl:W,pc:P}[kind(id)]).find(x=>x.id===id);
+function nid(k){if(k!=="cam")return(k==="nvr"?"NVR-n":k==="pc"?"PC-n":"WL-n")+Date.now();let m=0;C.concat(Object.keys(mem).map(i=>({id:i}))).forEach(c=>{const n=/^CAM-(\d+)$/.exec(c.id);if(n)m=Math.max(m,+n[1])});return"CAM-"+String(m+1).padStart(4,"0")}
+function openForm(k,id,pre){const x=id?fnd(id):null,cur=Object.assign({st:"ใช้งานอยู่"},x||{},pre||{});if(k==="cam"&&x){cur.nt=note(x);cur.st=status(x)}if(k==="cam"&&pre&&pre.s&&!x)cur.ch="CH"+(Math.max(0,...C.filter(c=>c.s===String(pre.s)).map(chnum))+1);
+ $("#mb").innerHTML=`<div class="top"><h2 style="flex:1;font-size:17px">${id?"แก้ไข "+id:"เพิ่มรายการใหม่"}</h2><button data-close>✕</button></div><div style="display:grid;gap:8px;margin:12px 0">${FD[k].map(f=>`<label>${f[1]}${f[2]==="ta"?`<textarea data-f="${f[0]}">${esc(cur[f[0]])}</textarea>`:f[2]==="sel"?`<select data-f="${f[0]}">${ST.map(s=>`<option ${s===cur[f[0]]?"selected":""}>${s}</option>`).join("")}</select>`:f[2]==="role"?`<select data-f="role">${["ตัวส่ง (AP)","ตัวรับ (Station)","อ้างอิง"].map(s=>`<option ${s===cur.role?"selected":""}>${s}</option>`).join("")}</select>`:`<input data-f="${f[0]}" value="${esc(cur[f[0]])}" style="width:100%">`}</label>`).join("")}</div><button id="fsave" data-k="${k}" data-id="${id||""}">💾 บันทึก</button> ${id?`<button data-rm="${id}">🗑 ลบ</button>`:""}`;
+ $("#md").hidden=false}
+function saveForm(k,id){const v={};document.querySelectorAll("#mb [data-f]").forEach(e=>v[e.dataset.f]=e.value.trim());
+ if(v.ip&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(v.ip)){toast("รูปแบบ IP ไม่ถูกต้อง");return}
+ if("s" in v)v.s=v.s.replace(/\D/g,"");if(k==="nvr")v.s=parseInt(v.s)||0;
+ if(v.mac)v.mac=v.mac.toUpperCase().replace(/-/g,":");if(v.ch&&/^\d+$/.test(v.ch))v.ch="CH"+v.ch;
+ const isNew=!id;if(isNew){if(!(v.loc||v.name||v.ip||v.lb)){toast("กรอกอย่างน้อยชื่อหรือ IP");return}id=nid(k)}
+ const o=mem[id]=mem[id]||{};o.photos=o.photos||[];if(isNew)o.n=true;
+ if(k==="cam"){o.status=v.st;o.note=v.nt;delete v.st;delete v.nt}
+ o.f=Object.assign(o.f||{},v);save(id);$("#md").hidden=true;render();toast("บันทึกแล้ว")}
+async function rm(id){const x=fnd(id);if(!x||!(await ask("ลบ "+(x.loc||x.name||x.lb||x.ip||id)+" ?")))return;const o=mem[id]=mem[id]||{};o.photos=o.photos||[];o.del=true;save(id);$("#md").hidden=true;render();toast("ลบแล้ว")}
+/* auto-fill */
+const oui=()=>{const m={};C.forEach(c=>{if(c.mac&&c.v)m[c.mac.slice(0,8)]=c.v});return m};
+function fillPlan(txt){const O=oui(),ch=[],conf=[],by={},scan={};C.forEach(c=>{if(c.ip)(by[c.ip]=by[c.ip]||[]).push(c)});
+ (txt||"").split(/\n/).forEach(l=>{const a=l.match(/(?<!\d)\d{1,3}(?:\.\d{1,3}){3}(?!\d)/),b=l.match(/(?:[0-9a-f]{2}[:\-]){5}[0-9a-f]{2}/i);if(a&&b)scan[a[0]]=b[0].toUpperCase().replace(/-/g,":")});
+ C.forEach(c=>{if(c.k!=="cam")return;const f={};let mac=c.mac,v=c.v;
+  if(!mac&&c.ip){const s=(by[c.ip]||[]).find(x=>x!==c&&x.mac);if(s){mac=s.mac;f.mac=mac;if(!v&&s.v){v=s.v;f.v=v}}}
+  if(c.ip&&scan[c.ip]){if(!mac){mac=scan[c.ip];f.mac=mac}else if(mac!==scan[c.ip])conf.push(c.id+" "+c.ip+": ในระบบ "+mac+" / สแกนได้ "+scan[c.ip])}
+  if(!v&&mac&&O[mac.slice(0,8)])f.v=O[mac.slice(0,8)];
+  if(Object.keys(f).length)ch.push([c.id,f])});
+ return{ch,conf}}
+function fillApply(txt){const p=fillPlan(txt);p.ch.forEach(e=>{const o=mem[e[0]]=mem[e[0]]||{};o.photos=o.photos||[];o.f=Object.assign(o.f||{},e[1]);save(e[0])});return p}
+const report=(p,done)=>`<h2 style="margin-top:8px">${done?"เติมแล้ว":"ตัวอย่างที่จะเติม"} ${p.ch.length} กล้อง</h2>${p.ch.slice(0,60).map(e=>`<div>${e[0]} (${esc(nvrOf(C.find(x=>x.id===e[0])||{}))}): ${Object.entries(e[1]).map(x=>(x[0]==="mac"?"MAC":"ผู้ผลิต")+" = "+esc(x[1])).join(", ")}</div>`).join("")}${p.conf.length?`<h2 style="color:var(--wn)">ไม่ตรงกับค่าเดิม (ไม่ได้แก้)</h2>`+p.conf.map(x=>`<div>${esc(x)}</div>`).join(""):""}`;
+document.addEventListener("input",e=>{if(e.target.id==="scan")SCAN=e.target.value});
+const LAY=[[1,1],[2,2],[2,3],[3,3],[3,4],[4,4],[5,5],[6,6],[7,7],[8,8]];
+const ipn=ip=>ip?ip.split(".").reduce((a,x)=>a*256+(+x),0):1e12;
+const spPool=()=>C.filter(c=>(!SP.scr||c.s===SP.scr)&&c.k==="cam").sort((a,b)=>SP.ord==="ip"?(ipn(a.ip)-ipn(b.ip))||(chnum(a)-chnum(b)):chnum(a)-chnum(b));
+const spN=()=>SP.items.reduce((n,it)=>n+it.rows*it.cols,0);
+const spLay=()=>{if(!SP.scr)return[4,4];const rem=Math.max(1,spPool().length-spN());return LAY.find(x=>x[0]*x[1]>=rem)||LAY[LAY.length-1]};
+function crop(it,i,maxW){const m=SP.m/100,W=it.img.width,H=it.img.height,x0=W*m,y0=H*m,w=(W-2*x0)/it.cols,h=(H-2*y0)/it.rows,k=maxW?Math.min(1,maxW/w):1,cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));cv.getContext("2d").drawImage(it.img,x0+(i%it.cols)*w,y0+Math.floor(i/it.cols)*h,w,h,0,0,cv.width,cv.height);return cv}
+const spTiles=()=>{const a=[];SP.items.forEach(it=>{for(let i=0;i<it.rows*it.cols;i++)a.push({i,it})});return a};
+const byIp=(ip,used)=>{if(!ip)return null;let L=C.filter(c=>c.ip===ip&&c.k==="cam");if(!L.length&&ip.length>=9)L=C.filter(c=>c.k==="cam"&&c.ip&&c.ip.length>ip.length&&c.ip.length-ip.length<=2&&c.ip.endsWith(ip));if(L.length===1)return used.has(L[0].id)?null:L[0];const s1=SP.scr?L.filter(c=>c.s===SP.scr):[];return s1.length===1&&!used.has(s1[0].id)?s1[0]:null};
+function spAuto(){const T=spTiles(),used=new Set();SP.sel=T.map(()=>"");T.forEach((t,g)=>{const c=byIp(t.it.ips&&t.it.ips[t.i],used);if(c){SP.sel[g]=c.id;used.add(c.id)}});SP.th=T.map(t=>crop(t.it,t.i,260).toDataURL("image/jpeg",.7))}
+async function spLoad(files){const fs=[...files].filter(f=>f.type.startsWith("image/")).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+ for(const f of fs){try{const l=spLay();SP.items.push({img:await createImageBitmap(f),name:f.name,rows:l[0],cols:l[1],labels:null})}catch(e){toast("เปิดรูปไม่ได้: "+f.name)}}
+ spAuto();render();if(sm&&SP.items.length)spAi(true,false).then(ok=>{if(ok&&SP.auto)spSave(true)})}
+function cropIp(it,i,vr){const m=SP.m/100,W=it.img.width,H=it.img.height,x0=W*m,y0=H*m,w=(W-2*x0)/it.cols,h=(H-2*y0)/it.rows,f=vr?[0,.7,1,.3]:[0,.78,.6,.22],sx=x0+(i%it.cols)*w+w*f[0],sy=y0+Math.floor(i/it.cols)*h+h*f[1],sw=w*f[2],sh=h*f[3],k=Math.max(1,Math.min(5,640/sw)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));const g=cv.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(it.img,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
+const agree=(a,b)=>{if(!a||!b)return"";if(a===b)return a;if(b.endsWith(a)&&b.length-a.length<=2)return b;if(a.endsWith(b)&&a.length-b.length<=2)return a;return""};
+const spCand=()=>[...new Set(C.filter(c=>c.k==="cam"&&c.ip&&(!SP.scr||c.s===SP.scr)).map(c=>c.ip))].sort((a,b)=>ipn(a)-ipn(b));
+const AIERR={not_granted:"ยังไม่ได้กดอนุญาตให้ใช้ AI — กดปุ่มอ่าน IP แล้วเลือกอนุญาต",images_unavailable:"มุมมองนี้ส่งภาพให้ AI ไม่ได้",rate_limited:"ใช้ AI ถี่เกินไป รอสักครู่แล้วกดอ่าน IP อีกครั้ง",image_rejected:"AI ไม่รับภาพ (จำนวนหรือขนาดเกินที่อนุญาต)"};
+function spSetIp(g,ip){const T=spTiles()[g];T.it.ips=T.it.ips||[];T.it.ips[T.i]=ip;if(T.it.sug)T.it.sug[T.i]="";const us=new Set(SP.sel.filter((x,j)=>x&&j!==g)),c=byIp(ip,us);SP.sel[g]=c?c.id:"";render()}
+async function spAi(lay,force){const rd=async(bl,q)=>{const r=await sm(q,{images:bl,modelTier:"quick",cache:false});return JSON.parse(r.text.match(/\{[\s\S]*\}/)[0])},tb=cv=>new Promise(r=>cv.toBlob(r,"image/jpeg",.9));
+ const okip=s=>{const m=String(s||"").match(/(?<!\d)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\d)/);return m&&m.slice(1).every(x=>+x<=255)?m.slice(1).map(Number).join("."):""};
+ const mc=Math.max(1,Math.min(8,(LIM&&LIM.images&&LIM.images.maxCount)||4)),cand=spCand().join(", ");
+ const read=async(it,k,idx,tag,vr)=>{const out={};for(let a=0;a<idx.length;a+=mc){const part=idx.slice(a,a+mc);SP.busy="AI อ่าน IP ("+tag+") ภาพที่ "+(k+1)+"/"+SP.items.length+" ช่อง "+Math.min(idx.length,a+part.length)+"/"+idx.length+"...";render();
+   const bl=[];for(const i of part)bl.push(await tb(vr===2?crop(it,i,720):cropIp(it,i,vr)));
+   const j=await rd(bl,`ต่อไปนี้คือ ${part.length} ภาพ${vr===2?"จากกล้องวงจรปิด":"แถบข้อความด้านล่างของภาพกล้องวงจรปิด"} เรียงตามลำดับ แต่ละภาพมีที่อยู่ IP ตัวอักษรเล็กซ้อนอยู่ (เช่น 10.0.0.11) ให้อ่านที่อยู่ IP ของแต่ละภาพ โดยเลือกคำตอบจากรายการ IP ที่เป็นไปได้นี้เท่านั้น: ${cand} ถ้าข้อความบนภาพไม่ตรงกับรายการใดอย่างชัดเจน หรืออ่านไม่ออก ให้ใส่ "" ห้ามเดา ตอบ JSON ล้วน: {"ips":["...","..."]} ความยาว ${part.length}`);
+   part.forEach((i,q)=>{out[i]=okip((j.ips||[])[q])})}return out};
+ SP.err="";
+ try{for(let k=0;k<SP.items.length;k++){const it=SP.items[k];if(!force&&it.done)continue;
+   if(lay){SP.busy="AI ตรวจเลย์เอาต์ภาพที่ "+(k+1)+"/"+SP.items.length+"...";render();const s=Math.min(1,1600/Math.max(it.img.width,it.img.height)),cv=document.createElement("canvas");cv.width=Math.round(it.img.width*s);cv.height=Math.round(it.img.height*s);cv.getContext("2d").drawImage(it.img,0,0,cv.width,cv.height);
+    const j=await rd([await tb(cv)],`ภาพนี้คือหน้าจอ NVR ที่แสดงหลายช่องเป็นตาราง บอกจำนวนแถวและคอลัมน์ ตอบ JSON ล้วน: {"rows":จำนวนแถว,"cols":จำนวนคอลัมน์}`);if(+j.rows>0&&+j.cols>0){it.rows=Math.min(10,+j.rows);it.cols=Math.min(10,+j.cols)}}
+   const all=[...Array(it.rows*it.cols).keys()],r1=await read(it,k,all,"รอบ 1/3",0),r2=await read(it,k,all,"รอบ 2/3",1),need=all.filter(i=>!agree(r1[i],r2[i])),r3=need.length?await read(it,k,need,"รอบ 3/3",2):{};
+   it.ips=[];it.sug=[];all.forEach(i=>{const v=[r1[i],r2[i],r3[i]].filter(Boolean);let res="";for(const a of v){const m=v.filter(b=>agree(a,b));if(m.length>=2){res=m.reduce((p,q)=>q.length>p.length?q:p);break}}it.ips[i]=res;it.sug[i]=res?"":(v[0]||"")});
+   it.done=true;spAuto();render()}
+  SP.busy="";render();toast("อ่าน IP แล้ว: ใช้เฉพาะ IP ที่อ่านตรงกันอย่างน้อย 2 รอบ ที่เหลือข้ามหรือเสนอให้กดยืนยัน");return true}
+ catch(er){SP.busy="";SP.err=AIERR[er&&er.code]||("AI อ่านภาพไม่สำเร็จ ("+((er&&er.code)||(er&&er.message)||"error")+")");toast(SP.err);spAuto();render();return false}}
+async function spSave(onlyNew){if(!SP.items.length||noUp())return;const T=spTiles();if(!SP.sel.some(Boolean)){toast("ยังไม่มีช่องที่จับคู่ได้ กด อ่าน IP ก่อน หรือพิมพ์ IP ใต้ภาพ");return}
+ const stamp=new Date().toISOString().slice(0,16).replace("T"," "),freed=[],done=new Set(),tot=new Set(SP.sel.filter(Boolean)).size;let n=0;
+ for(let g=0;g<T.length;g++){const id=SP.sel[g],c=id&&C.find(x=>x.id===id);if(!c||done.has(id)||(onlyNew&&T[g].it.saved))continue;done.add(id);SP.busy="กำลังบันทึก "+(n+1)+"/"+tot+"...";render();
+  try{const b=await new Promise(r=>crop(T[g].it,T[g].i).toBlob(r,"image/jpeg",.85)),old=photos(id).slice();await put(b,[c]);const o=mem[id];if(SP.rep&&old.length){o.photos=o.photos.slice(old.length);old.forEach(p=>p.id&&freed.push(p.id))}o.pat=stamp;save(id);n++}
+  catch(e){toast("บันทึกไม่สำเร็จที่ "+id+": "+((e&&e.code)||(e&&e.message)||"error"));if(e&&(e.code==="quota_or_state"||e.code==="rate_limited"||e.code==="not_granted"))break}}
+ freed.forEach(i=>{if(assets&&!Object.values(mem).some(x=>(x.photos||[]).some(y=>y.id===i)))assets.delete(i).catch(()=>{})});
+ SP.items.forEach(it=>it.saved=true);SP.busy="";toast("บันทึกรูปให้ "+n+" กล้องแล้ว"+(SP.rep?" (ทับรูปเดิมด้วยรูปล่าสุด)":""));render()}
+function vSplit(){const cams=spPool(),cnt=SP.sel.filter(Boolean).length,us=new Set(SP.sel.filter(Boolean));
+ const opts=cams.slice();SP.sel.forEach(id=>{if(id&&!opts.some(c=>c.id===id)){const c=C.find(x=>x.id===id);if(c)opts.push(c)}});
+ let h="",g=0;
+ SP.items.forEach((it,k)=>{h+=`<div class="sh"><h2>ภาพที่ ${k+1}: ${esc(it.name)} ${it.saved?`<span class="chip" style="background:#dcfce7;color:#166534">✅ บันทึกแล้ว</span>`:""}</h2><label>แถว <input type="number" min="1" max="10" value="${it.rows}" data-sprc="${k}:r" style="width:64px"></label> <label>คอลัมน์ <input type="number" min="1" max="10" value="${it.cols}" data-sprc="${k}:c" style="width:64px"></label> <button data-spdel="${k}">🗑 เอาออก</button></div><div class="gr">`;
+  for(let i=0;i<it.rows*it.cols;i++,g++){const ip=(it.ips&&it.ips[i])||"",cam=SP.sel[g]&&C.find(x=>x.id===SP.sel[g]);h+=`<div class="cd" draggable="true" data-sptile="${g}" style="cursor:grab"><button class="sw ${SWP&&SWP.k==="t"&&SWP.v===g?"on":""}" data-swp="t:${g}" title="สลับ">⇄</button><div class="im"><img draggable="false" src="${SP.th[g]}" alt=""></div><div class="tx"><span>ช่องที่ ${i+1} ในภาพ</span><input data-spip="${g}" value="${esc(ip)}" placeholder="IP (ดึงจากภาพอัตโนมัติ)" style="width:100%;margin:3px 0">${!ip&&it.sug&&it.sug[i]?`<button class="ab" data-spuse="${g}">ใช้ ${esc(it.sug[i])} (ไม่แน่ใจ)</button>`:""}${ip&&!C.some(c=>c.ip===ip)?`<span class="chip er">ไม่พบ IP นี้ในระบบ</span>`:""}${cam?`<div style="font-size:12px"><b>✅ ${cam.id}</b> · ${esc(cam.loc)}<br>${nvrBadge(cam)}</div>`:`<div class="mu" style="font-size:12px">⏭ ข้าม ${ip?"(IP ไม่ตรงกับกล้องเดียวในระบบ)":"(ไม่มี IP ในภาพ)"}</div>`}</div></div>`}
+  h+="</div>"});
+ return `<div class="card"><h2>ตัดภาพหน้าจอ NVR แยกตามช่อง แล้วใส่ให้ตรงกล้อง</h2><p>เครื่อง NVR: ${SP.scr?nbS(SP.scr):"ทุกจอ — จับคู่ตาม IP ทั่วทั้งระบบ"}</p><p class="mu">ลากภาพหน้าจอ NVR มาวางได้หลายรูปพร้อมกัน ระบบตรวจตารางช่อง อ่าน IP บนภาพ จับคู่กับกล้อง และบันทึกให้อัตโนมัติ ไม่ต้องกรอกเอง (ใช้เฉพาะ IP ที่อ่านตรงกันและตรงกับกล้องเพียงตัวเดียว ช่องที่ไม่แน่ใจจะข้าม) ลากภาพหรือกด ⇄ เพื่อสลับกล้องที่ได้รับรูปได้</p>
+<div class="flt"><label>จอ <select id="sp-scr"><option value="" ${!SP.scr?"selected":""}>ทุกจอ (จับคู่ตาม IP ทั้งระบบ)</option>${scrs.map(s=>`<option value="${s}" ${s===SP.scr?"selected":""}>จอที่ ${s} · ${esc(nvrScr(s))} (${C.filter(c=>c.s===s&&c.k==="cam").length} ช่อง)</option>`).join("")}</select></label>
+<label>ตัดขอบนอก % <input id="sp-m" type="number" min="0" max="20" value="${SP.m}" style="width:64px"></label></div>
+<div class="dz" id="spz" style="margin-top:8px">ลากภาพหน้าจอ (หลายรูปได้) มาวางที่นี่ หรือ <button id="sp-pk">เลือกภาพ</button><input id="sp-f" type="file" accept="image/*" multiple hidden></div>
+${SP.items.length?`<p>${SP.items.length} ภาพ · ${spN()} ช่อง · จับคู่แล้ว ${cnt}/${cams.length} กล้อง ${sm?`<button id="sp-all">⚡ อ่าน IP + บันทึกทั้งหมดทีเดียว</button> <button id="sp-ip">🔍 อ่าน IP อย่างเดียว</button> <button id="sp-ai">ตรวจเลย์เอาต์ + อ่าน IP</button>`:""} <label><input type="checkbox" id="sp-rep" ${SP.rep?"checked":""}> ทับรูปเดิมด้วยรูปล่าสุด</label> <label><input type="checkbox" id="sp-auto" ${SP.auto?"checked":""}> บันทึกอัตโนมัติหลังอ่าน IP</label> <button id="sp-save">💾 บันทึกรูปทุกช่อง (${cnt})</button> <span class="mu">${esc(SP.busy)}</span></p>${sm?"":`<p style="color:var(--er)">⚠ ฟีเจอร์ AI ใช้ไม่ได้ในมุมมองนี้ — เปิดหน้านี้ผ่านลิงก์ claude.ai ของ artifact แล้วกดอนุญาต</p>`}${SP.err?`<p style="color:var(--er)">⚠ ${esc(SP.err)} <button class="ab" id="sp-ip">ลองอ่านใหม่</button></p>`:""}${h}`:""}</div>${cardPhotos()}`}
+document.addEventListener("change",async e=>{const t=e.target,id=t.id;
+ if(id==="sp-f"){const fs=[...t.files];t.value="";if(fs.length)await spLoad(fs);return}
+ if(id==="sp-scr"||id==="sp-ord"){if(id==="sp-scr")SP.scr=t.value;else SP.ord=t.value;SP.items.forEach(it=>it.labels=null);spAuto();render();return}
+ if(id==="sp-s"){SP.start=Math.max(1,+t.value||1);spAuto();render();return}
+ if(id==="sp-m"){SP.m=Math.min(20,Math.max(0,+t.value||0));spAuto();render();return}
+ if(id==="sp-rep"){SP.rep=t.checked;return}
+ if(id==="sp-auto"){SP.auto=t.checked;return}
+ if(t.dataset&&t.dataset.sprc){const p=t.dataset.sprc.split(":"),it=SP.items[+p[0]],v=Math.min(10,Math.max(1,+t.value||1));if(p[1]==="r")it.rows=v;else it.cols=v;it.labels=null;it.ips=null;spAuto();render();return}
+ if(t.dataset&&t.dataset.msel){t.checked?MSEL.add(t.dataset.msel):MSEL.delete(t.dataset.msel);$("#mb-apply").textContent="เปลี่ยนสถานะที่เลือก ("+MSEL.size+")";$("#mb-log").textContent="🛠 บันทึกการบำรุงรักษาที่เลือก ("+MSEL.size+")";return}
+ if(id==="imp-f"){const fs=[...t.files];t.value="";if(fs.length)ask("นำเข้าไฟล์สำรอง "+fs.length+" ไฟล์? ข้อมูลที่ตรงกับเอกสารเดิมจะถูกเขียนทับ").then(ok=>{if(ok)lanRestore(fs)});return}
+ if(id==="lg-min"){const o=mem["LOG-1"]=mem["LOG-1"]||{};o.min=Math.max(0,+t.value||0);o.outs=o.outs||[];save("LOG-1");render();return}
+ if(id==="lg-q"){LOGQ=t.value;render();return}
+ if(t.dataset&&t.dataset.lnote){const L=lg().slice(),o=L.find(z=>z.i===t.dataset.lnote);if(o){o.n=t.value.trim();logSave(L)}return}
+ if(id==="lg-f"){const f=t.files[0];t.value="";if(f){const r=new FileReader();r.onload=()=>logImport(String(r.result));r.readAsText(f)}return}
+ if(id==="pc-q"){PCQ=t.value;render();return}
+ if(id==="gw-ip"){const v=t.value.trim();if(/^\d{1,3}(\.\d{1,3}){3}$/.test(v)){const o=mem["NET-1"]=mem["NET-1"]||{ips:{},at:""};o.gw=v;save("NET-1");render()}else{toast("รูปแบบ IP ไม่ถูกต้อง");render()}return}
+ if(id==="net-f"){const f=t.files[0];t.value="";if(f){const r=new FileReader();r.onload=()=>netImport(String(r.result));r.readAsText(f)}return}
+ if(id==="net-auto"){NETAUTO=t.checked;return}
+ if(id==="mall"){MSEL=t.checked?new Set(ML):new Set();render();return}
+ if(t.dataset&&t.dataset.pk!==undefined){const i=+t.dataset.pk;t.checked?PSEL.add(i):PSEL.delete(i);$("#pdel").textContent="🗑 ลบที่เลือก ("+PSEL.size+")";return}
+ if(t.dataset&&t.dataset.nsel){t.checked?NSEL.add(t.dataset.nsel):NSEL.delete(t.dataset.nsel);$("#ndel").textContent="🗑 ลบ NVR ที่เลือก ("+NSEL.size+")";$("#ndel").disabled=!NSEL.size;return}
+ if(id==="nall"){NSEL=t.checked?new Set(N.map(n=>n.id)):new Set();render();return}
+ if(t.dataset&&t.dataset.csel){t.checked?CSEL.add(t.dataset.csel):CSEL.delete(t.dataset.csel);$("#csdel").textContent="🗑 ลบรูปของกล้องที่เลือก ("+CSEL.size+")";return}
+ if(id==="call"){CSEL=t.checked?new Set(C.filter(c=>photos(c.id).length).map(c=>c.id)):new Set();render();return}
+ if(t.dataset&&t.dataset.ef){saveField(t.dataset.eid,t.dataset.ef,t.value);if(view()==="maint"&&t.dataset.ef==="st")render();return}
+ if(t.dataset&&t.dataset.spip!==undefined){spSetIp(+t.dataset.spip,t.value.trim());return}
+ if(t.dataset&&t.dataset.spsel!==undefined){const g=+t.dataset.spsel,v=t.value;if(v){const o=SP.sel.indexOf(v);if(o>=0&&o!==g){SP.sel[o]="";toast("กล้องนี้ถูกใช้ในช่องอื่นแล้ว ย้ายมาช่องนี้")}}SP.sel[g]=v;render()}});
+document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest("#spz"))e.preventDefault()});
+document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#spz")){e.preventDefault();spLoad(e.dataTransfer.files)}});
+async function toBlob(u){if(u.startsWith("data:")){const p=u.split(","),bin=atob(p[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:p[0].slice(5).split(";")[0]})}return(await fetch(u)).blob()}
+const fname=(c,i)=>c.id+"_"+(c.ip||"noip").replace(/\./g,"-")+"_"+(i+1)+".jpg";
+async function dlSave(name,data){if(!dl){toast("ดาวน์โหลดไม่ได้ในมุมมองนี้");return false}try{await dl.save({filename:name,data});return true}catch(e){toast(e&&e.code==="declined"?"ยกเลิกการดาวน์โหลด":"ดาวน์โหลดไม่สำเร็จ ("+((e&&e.code)||"error")+")");return false}}
+async function dlPhoto(id,i){const c=C.find(x=>x.id===id),p=photos(id)[i];if(c&&p)await dlSave(fname(c,i),await toBlob(p.u))}
+async function dlZip(ids){if(!window.JSZip){toast("โหลดตัวบีบอัด ZIP ไม่สำเร็จ");return}const z=new JSZip();let n=0;
+ for(const id of ids){const c=C.find(x=>x.id===id);if(!c)continue;const ps=photos(id),dir=nvrOf(c).replace(/[\/\\:*?"<>|]/g,"_");for(let i=0;i<ps.length;i++){try{z.file(dir+"/"+fname(c,i),await toBlob(ps[i].u));n++}catch(e){}}}
+ if(!n){toast("ไม่มีรูปให้ดาวน์โหลด");return}toast("กำลังบีบอัด "+n+" รูป...");const b=await z.generateAsync({type:"blob"});if(await dlSave("cctv-photos.zip",b))toast("ดาวน์โหลด "+n+" รูปแล้ว")}
+const ask=msg=>new Promise(r=>{const o=$("#cf");$("#cft").textContent=msg;o.hidden=false;const d=v=>{o.hidden=true;r(v)};$("#cfy").onclick=()=>d(true);$("#cfn").onclick=()=>d(false)});
+function swapPh(a,b){if(a===b)return;const pa=photos(a).slice(),pb=photos(b).slice();(mem[a]=mem[a]||{}).photos=pb;(mem[b]=mem[b]||{}).photos=pa;save(a);save(b);render();toast("สลับรูป "+a+" ⇄ "+b+" แล้ว")}
+let DRAG=null;const DZ="[data-sptile],[data-cphoto],[data-mphoto]";
+document.addEventListener("dragstart",e=>{const z=e.target.closest&&e.target.closest(DZ);if(!z)return;DRAG=z.dataset.sptile!==undefined?{k:"t",v:+z.dataset.sptile}:z.dataset.cphoto?{k:"c",v:z.dataset.cphoto}:{k:"m",v:+z.dataset.mphoto};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","x")}catch(er){}});
+document.addEventListener("dragend",()=>{DRAG=null;document.querySelectorAll(".dov").forEach(x=>x.classList.remove("dov"))});
+document.addEventListener("dragover",e=>{if(!DRAG)return;const z=e.target.closest&&e.target.closest(DZ);if(z){e.preventDefault();z.classList.add("dov")}});
+document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".dov");if(z&&!z.contains(e.relatedTarget))z.classList.remove("dov")});
+let OV="cards",SWP=null,EDIT=false,PSEL=new Set(),NSEL=new Set(),CSEL=new Set();
+const NO=[["","ตามหมายเลขจอ"],["a","เครื่อง NVR ก→ฮ"],["z","เครื่อง NVR ฮ→ก"],["n","จำนวนกล้องมาก→น้อย"]];
+const scrCmp=(a,b)=>{const m=S.nord;if(m==="a"||m==="z"){const r=nvrScr(a).localeCompare(nvrScr(b),"th",{numeric:true});return(m==="a"?r:-r)||a-b}if(m==="n")return C.filter(c=>c.s===b).length-C.filter(c=>c.s===a).length||a-b;return a-b};
+const tOrd=L=>S.nord?L.slice().sort((a,b)=>scrs.indexOf(a.s)-scrs.indexOf(b.s)||chnum(a)-chnum(b)):L;
+const SORT={};
+const srt=(v,L,G)=>{const s=SORT[v];if(!s||!G[s.k])return L;const g=G[s.k];return L.slice().sort((a,b)=>{const x=g(a),y=g(b),r=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),"th",{numeric:true});return r*s.d})};
+const hd=(v,cols)=>cols.map(c=>`<th data-sort="${v}:${c[0]}" style="cursor:pointer;user-select:none">${c[1]}${SORT[v]&&SORT[v].k===c[0]?(SORT[v].d>0?" ▲":" ▼"):""}</th>`).join("");
+const nflag=n=>{const f=[];if(ipc[n.ip])f.push("IP ซ้ำกับกล้อง");try{if(new URL(n.url).hostname!==n.ip)f.push("URL ไม่ตรงกับ IP")}catch(e){}return f};
+const NG={net:n=>{const r=netOf(n.ip);return r?(r.ok?2:1):0},s:n=>n.s,name:n=>n.name,ip:n=>ipn(n.ip),url:n=>n.url||"",pw:n=>n.pw||"",cnt:n=>C.filter(c=>c.s===String(n.s)).length,flag:n=>nflag(n).length};
+const CG={id:c=>c.id,nvr:c=>nvrOf(c),s:c=>(+c.s||0)*1000+chnum(c),loc:c=>c.loc||"",ip:c=>ipn(c.ip),v:c=>c.v||"",mac:c=>c.mac||"",st:c=>status(c),ph:c=>photos(c.id).length,iss:c=>issues(c).length};
+const WG={net:w=>{const r=netOf(w.ip);return r?(r.ok?2:1):0},ip:w=>ipn(w.ip),url:w=>wUrl(w),lb:w=>w.lb||"",role:w=>w.role||"",ph:w=>w.ph||"",nvr:w=>w.nvr||"",pw:w=>w.pw||""};
+async function dlSel(id,idx){const c=C.find(x=>x.id===id);if(idx.length===1){await dlPhoto(id,idx[0]);return}if(!window.JSZip){toast("โหลดตัวบีบอัด ZIP ไม่สำเร็จ");return}const z=new JSZip();for(const i of idx){const p=photos(id)[i];if(p)z.file(fname(c,i),await toBlob(p.u))}const b=await z.generateAsync({type:"blob"});if(await dlSave(c.id+"_photos.zip",b))toast("ดาวน์โหลด "+idx.length+" รูปแล้ว")}
+function doSwap(a,b){if(a.k!==b.k||String(a.v)===String(b.v))return;
+ if(a.k==="t"){const x=SP.sel[a.v];SP.sel[a.v]=SP.sel[b.v];SP.sel[b.v]=x;render();toast("สลับช่องแล้ว")}
+ else if(a.k==="c")swapPh(a.v,b.v);
+ else{PSEL=new Set();const id=S.open,ps=photos(id).slice(),x=ps[a.v];ps[a.v]=ps[b.v];ps[b.v]=x;(mem[id]=mem[id]||{}).photos=ps;save(id);render();openModal(id)}}
+const zinfo=z=>z.dataset.sptile!==undefined?{k:"t",v:+z.dataset.sptile}:z.dataset.cphoto?{k:"c",v:z.dataset.cphoto}:{k:"m",v:+z.dataset.mphoto};
+document.addEventListener("drop",e=>{if(!DRAG)return;const z=e.target.closest&&e.target.closest(DZ);if(!z)return;e.preventDefault();const d=DRAG;DRAG=null;doSwap(d,zinfo(z))});
+const cell=(id,f,v,w,ph)=>`<input data-eid="${id}" data-ef="${f}" value="${esc(v)}" placeholder="${esc(ph||"")}" style="width:${w}px;padding:3px 6px" onclick="event.stopPropagation()">`;
+const sel=(id,f,L,cur)=>`<select data-eid="${id}" data-ef="${f}" onclick="event.stopPropagation()">${L.map(s=>`<option ${s===cur?"selected":""}>${s}</option>`).join("")}</select>`;
+function saveField(id,f,v){v=String(v).trim();const k=kind(id);
+ if(f==="ip"&&v&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(v)){toast("รูปแบบ IP ไม่ถูกต้อง");render();return}
+ if(f==="s")v=v.replace(/\D/g,"");if(k==="nvr"&&f==="s")v=parseInt(v)||0;if(f==="mac")v=v.toUpperCase().replace(/-/g,":");if(f==="ch"&&/^\d+$/.test(v))v="CH"+v;
+ const o=mem[id]=mem[id]||{};o.photos=o.photos||[];if(f==="st"){o.status=v;o.sa=0}else o.f=Object.assign(o.f||{},{[f]:v});save(id);rebuild();toast("บันทึกแล้ว")}
+function csv(){const L=F(),h=["รหัส","เครื่อง NVR","จอ","ช่อง","ตำแหน่ง","IP","ผู้ผลิต","MAC","สถานะ","จำนวนรูป","ข้อสังเกต","หมายเหตุ","บำรุงรักษาล่าสุด","ครบกำหนดถัดไป"],q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ return "\ufeff"+[h].concat(L.map(c=>[c.id,nvrOf(c),c.s,c.ch,c.loc,c.ip,c.v,c.mac,status(c),photos(c.id).length,issues(c).map(x=>ISS[x]).join("; "),note(c),mtLast(c.id),nxt(c.id)])).map(r=>r.map(q).join(",")).join("\n")}
+
+/* events */
+document.addEventListener("click",e=>{const t=e.target;let x;
+ if(t.id==="md"||t.closest("[data-close]")){$("#md").hidden=true;return}
+ if(t.id==="lb"){$("#lb").hidden=true;return}
+ if((x=t.closest("[data-zoom]"))){$("#lb img").src=photos(S.open)[x.dataset.zoom].u;$("#lb").hidden=false;return}
+ if((x=t.closest("[data-del]"))){const i=+x.dataset.del;ask("ลบรูปนี้?").then(ok=>{if(ok)del(S.open,i)});return}
+ if(t.id==="cp"){try{navigator.clipboard.writeText(t.dataset.ip);toast("คัดลอก IP แล้ว")}catch(er){}return}
+ if(t.id==="exp"){dl.save({filename:view()==="outlog"?"cctv-outage-log.csv":view()==="maint"?"cctv-maintenance.csv":"cctv-cameras.csv",data:view()==="outlog"?csvLog():view()==="maint"?csvM():csv()}).catch(()=>toast("ยังไม่ได้บันทึกไฟล์"));return}
+ if((x=t.closest("[data-spuse]"))){const g=+x.dataset.spuse,T=spTiles()[g];spSetIp(g,(T.it.sug&&T.it.sug[T.i])||"");return}
+ if(t.id==="snapnow"){const ip=t.dataset.ip;t.disabled=true;t.textContent="กำลังดึงภาพ...";fetch("/api/snapshot?ip="+encodeURIComponent(ip)+KQ,{method:"POST"}).then(r=>r.json()).then(j=>{toast(j.ok?"ได้ภาพใหม่แล้ว":"ดึงภาพไม่ได้: "+(j.error||""));return refreshLive(true)}).catch(()=>toast("ดึงภาพไม่สำเร็จ")).finally(()=>{if(S.open)openModal(S.open)});return}
+ if(t.id==="netm"||t.closest("[data-netm]")){openNetModal();return}
+ if(t.id==="impzip"||t.closest("[data-impzip]")){$("#imp-f").click();return}
+ if(t.closest("[data-bkp]")){backupAll();return}
+ if(t.id==="bkp"){backupAll();return}
+ if(t.id==="hmb"){$("#sb").classList.toggle("open");$("#sbo").classList.toggle("show");return}
+ if(t.id==="sbo"){$("#sb").classList.remove("open");$("#sbo").classList.remove("show");return}
+ if(t.id==="thm"){applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");render();return}
+ if(t.closest("#bell")){location.hash="#home";return}
+ if(t.id==="fzm"||t.id==="fzp"){const z=Math.min(1.4,Math.max(.8,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fz"))||1)+(t.id==="fzp"?.1:-.1)));applyFz(z.toFixed(2));return}
+ if(t.id==="fadv"){$("#fx").hidden=!$("#fx").hidden;return}
+ if(t.id==="tfull"){FULL=!FULL;render();return}
+ if((x=t.closest("[data-lr]"))){LOGR=x.dataset.lr;render();return}
+ if((x=t.closest("[data-lt]"))){LOGT=x.dataset.lt;render();return}
+ if((x=t.closest("[data-ls]"))){LOGS=x.dataset.ls;render();return}
+ if((x=t.closest("[data-lclose]"))){const L=lg().slice(),o=L.find(z=>z.i===x.dataset.lclose);if(o){o.e=nowStr();logSave(L);render()}return}
+ if((x=t.closest("[data-ldel]"))){const id=x.dataset.ldel;ask("ลบเหตุการณ์นี้ออกจาก log?").then(ok=>{if(ok){logSave(lg().filter(z=>z.i!==id));render()}});return}
+ if(t.id==="lg-pick"){$("#lg-f").click();return}
+ if(t.id==="lg-add"){const ip=$("#lg-ip").value.trim(),s=($("#lg-s").value||"").replace("T"," "),e=($("#lg-e").value||"").replace("T"," ");if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||!s){toast("ใส่ IP และเวลาที่เริ่มดับ");return}const L=lg().slice();L.push({i:uid(),ip,s,e,n:$("#lg-n").value.trim(),m:1});logSave(L);render();toast("บันทึกเหตุการณ์แล้ว");return}
+ if(t.id==="lg-clr"){ask("ลบ log กล้องดับทั้งหมด?").then(ok=>{if(ok){logSave([]);render()}});return}
+ if((x=t.closest("[data-pct]"))){PCT=x.dataset.pct;render();return}
+ if((x=t.closest("[data-pcv]"))){PCV=x.dataset.pcv;render();return}
+ if((x=t.closest("[data-pcs]"))){PCS=x.dataset.pcs;render();return}
+ if(t.id==="pc-impgo"){pcImport($("#pc-imp").value);return}
+ if((x=t.closest("[data-topo]"))){TOPO=x.dataset.topo;render();return}
+ if((x=t.closest("[data-mz]"))){const z=x.dataset.mz;if(z==="fit")mapFit();else{const k0=MAPV.k,k1=Math.min(3,Math.max(.1,k0*(z==="in"?1.3:1/1.3)));MAPV.x=600-(600-MAPV.x)*k1/k0;MAPV.y=380-(380-MAPV.y)*k1/k0;MAPV.k=k1}mapApply();return}
+ if(t.id==="map-reset"){const o=mem["MAP-1"];if(o&&o.pos){o.pos=Object.fromEntries(Object.entries(o.pos).filter(e=>!e[0].startsWith(MAPS.T+"|")));save("MAP-1")}MAPV.T="";render();return}
+ if(t.id==="net-clip"){(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(s=>netImport(s)).catch(()=>toast("อ่านคลิปบอร์ดไม่ได้ — กด Ctrl+V ในหน้านี้แทน"));return}
+ if(t.id==="net-pick"){$("#net-f").click();return}
+ if(t.id==="net-go"){netImport($("#net-t").value);return}
+ if(t.id==="net-ips"){if(!dl){toast("ดาวน์โหลดไม่ได้ในมุมมองนี้");return}dl.save({filename:"cctv_ips.csv",data:ipsCsv()}).catch(()=>toast("ยังไม่ได้บันทึกไฟล์"));return}
+ if(t.id==="net-clr"){ask("ล้างผลตรวจออนไลน์ทั้งหมด และคืนสถานะที่ระบบตั้งให้อัตโนมัติ (ออฟไลน์) กลับเป็นใช้งานอยู่?").then(ok=>{if(ok){mem["NET-1"]=Object.assign({},mem["NET-1"],{ips:{},at:""});save("NET-1");C.forEach(c=>{const q=mem[c.id];if(q&&q.sa&&q.status==="ออฟไลน์"){q.status="ใช้งานอยู่";q.sa=0;save(c.id)}});render()}});return}
+ if(t.id==="fixoff"){const L=offNoProof();ask("ตั้งกล้อง "+L.length+" ตัวที่สถานะ \"ออฟไลน์\" (ไม่มีผลตรวจจริงรองรับ) กลับเป็น \"ใช้งานอยู่\" ?").then(ok=>{if(ok){L.forEach(c=>{const q=mem[c.id]=mem[c.id]||{};q.photos=q.photos||[];q.status="ใช้งานอยู่";q.sa=0;save(c.id)});render();toast("คืนสถานะ "+L.length+" ตัวแล้ว")}});return}
+ if((x=t.closest("[data-mnet]"))){MNET=x.dataset.mnet;render();return}
+ if((x=t.closest("[data-mst]"))){MST=x.dataset.mst;render();return}
+ if((x=t.closest("[data-mdue]"))){MDUE=x.dataset.mdue;render();return}
+ if(t.id==="mb-apply"){const v=$("#mb-st").value;MSEL.forEach(id=>saveField(id,"st",v));toast("เปลี่ยนสถานะ "+MSEL.size+" กล้องแล้ว");render();return}
+ if(t.id==="mb-log"){openMtBulk();return}
+ if(t.id==="mt-add"){const id=t.dataset.id;mtAdd([id],mRec(),+$("#mt-m").value);toast("บันทึกการบำรุงรักษาแล้ว");render();openModal(id);return}
+ if(t.id==="mt-addb"){const ids=[...MSEL],ok=$("#mt-ok").checked;mtAdd(ids,mRec(),+$("#mt-m").value);if(ok)ids.forEach(id=>{mem[id].status="ใช้งานอยู่";save(id)});MSEL=new Set();$("#md").hidden=true;render();toast("บันทึกให้ "+ids.length+" กล้องแล้ว");return}
+ if((x=t.closest("[data-mdel]"))){const id=S.open;ask("ลบประวัติรายการนี้?").then(ok=>{if(ok){const o=mem[id];o.mt=(o.mt||[]).filter(r=>r.i!==x.dataset.mdel);save(id);render();openModal(id)}});return}
+ if((x=t.closest("[data-ov]"))){OV=x.dataset.ov;render();return}
+ if(t.id==="etog"){EDIT=!EDIT;render();return}
+ if((x=t.closest("[data-swp]"))){const p=x.dataset.swp.split(":"),b={k:p[0],v:p[0]==="c"?p.slice(1).join(":"):+p[1]},a=SWP;
+  if(a&&a.k===b.k&&String(a.v)!==String(b.v)){SWP=null;doSwap(a,b)}else{SWP=(a&&a.k===b.k&&String(a.v)===String(b.v))?null:b;if(SWP)toast("เลือกแล้ว กดปุ่ม ⇄ ของอีกภาพเพื่อสลับ");render();if(b.k==="m")openModal(S.open)}return}
+ if((x=t.closest("[data-sort]"))){const p=x.dataset.sort.split(":"),s=SORT[p[0]];SORT[p[0]]=s&&s.k===p[1]?(s.d>0?{k:p[1],d:-1}:null):{k:p[1],d:1};render();return}
+ if((x=t.closest("[data-addcam]"))){openForm("cam",null,{s:x.dataset.addcam});return}
+ if(t.id==="ndel"){if(!NSEL.size)return;ask("ลบ NVR ที่เลือก "+NSEL.size+" เครื่อง?").then(ok=>{if(ok){NSEL.forEach(id=>{const o=mem[id]=mem[id]||{};o.photos=o.photos||[];o.del=true;save(id)});NSEL=new Set();render();toast("ลบ NVR แล้ว")}});return}
+ if(t.id==="pall"){const n=photos(S.open).length;PSEL=PSEL.size===n?new Set():new Set([...Array(n).keys()]);openModal(S.open);return}
+ if(t.id==="pdel"){if(!PSEL.size)return;const id=S.open,n=PSEL.size;ask("ลบรูปที่เลือก "+n+" รูป?").then(ok=>{if(ok){(mem[id]=mem[id]||{}).photos=photos(id).filter((p,i)=>!PSEL.has(i));PSEL=new Set();save(id);render();openModal(id);toast("ลบรูปแล้ว")}});return}
+ if(t.id==="pdl"){if(PSEL.size)dlSel(S.open,[...PSEL].sort((a,b)=>a-b));else toast("ติ๊กเลือกรูปก่อน");return}
+ if(t.id==="csdel"){if(!CSEL.size)return;ask("ลบรูปทั้งหมดของกล้องที่เลือก "+CSEL.size+" ตัว?").then(ok=>{if(ok){CSEL.forEach(id=>{(mem[id]=mem[id]||{}).photos=[];save(id)});CSEL=new Set();render();toast("ลบรูปแล้ว")}});return}
+ if(t.id==="csdl"){if(CSEL.size)dlZip([...CSEL]);else toast("ติ๊กเลือกกล้องก่อน");return}
+ if(t.id==="sp-all"){spAi(false,false).then(ok=>{if(ok)spSave(false)});return}
+ if(t.id==="dlall"){dlZip(C.filter(c=>photos(c.id).length).map(c=>c.id));return}
+ if(t.id==="delallx"){ask("ลบรูปทั้งหมดของทุกกล้อง? (กู้คืนไม่ได้)").then(ok=>{if(ok){C.forEach(c=>{if(photos(c.id).length){mem[c.id].photos=[];save(c.id)}});render();toast("ลบรูปทั้งหมดแล้ว")}});return}
+ if((x=t.closest("[data-dl]"))){dlPhoto(S.open,+x.dataset.dl);return}
+ if((x=t.closest("[data-dlall]"))){dlZip([x.dataset.dlall]);return}
+ if((x=t.closest("[data-delall]"))){const id=x.dataset.delall;ask("ลบรูปทั้งหมดของ "+id+" ?").then(ok=>{if(ok){(mem[id]=mem[id]||{}).photos=[];save(id);render();openModal(id)}});return}
+ if((x=t.closest("[data-spdel]"))){SP.items.splice(+x.dataset.spdel,1);spAuto();render();return}
+ if(t.id==="sp-pk"){$("#sp-f").click();return}
+ if(t.id==="sp-ai"){spAi(true,true);return}
+ if(t.id==="sp-ip"){spAi(false,true);return}
+ if(t.id==="sp-save"){spSave();return}
+ if(t.id==="add"){const v=view();if(v==="outlog"){const f=$("#lg-form");if(f){f.open=true;f.scrollIntoView({behavior:"smooth"})}return}openForm(v==="nvr"?"nvr":v==="wireless"?"wl":v==="pcmap"?"pc":"cam",null,v==="pcmap"?(PCT!=="pc"?{dept:PCT.slice(3)}:null):(v!=="nvr"&&v!=="wireless"&&S.scr?{s:S.scr}:null));return}
+ if((x=t.closest("[data-edit]"))){openForm(kind(x.dataset.edit),x.dataset.edit);return}
+ if((x=t.closest("[data-rm]"))){rm(x.dataset.rm);return}
+ if(t.id==="fsave"){saveForm(t.dataset.k,t.dataset.id);return}
+ if(t.id==="fprev"){REP2=report(fillPlan(SCAN),false);render();return}
+ if(t.id==="fgo"){REP2=report(fillApply(SCAN),true);render();toast("เติมข้อมูลแล้ว");return}
+ if((x=t.closest("[data-ipadd]"))){T={ip:x.dataset.ipadd};$("#ipf").click();return}
+ if(t.id==="bpk"){T={ip:null};$("#ipf").click();return}
+ if((x=t.closest("[data-scr]"))){S.scr=x.dataset.scr;$("#fs").value=S.scr;location.hash="screens";return}
+ if((x=t.closest("[data-open]")))openModal(x.dataset.open)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#md").hidden=true;$("#lb").hidden=true}});
+window.addEventListener("hashchange",render);
+$("#q").oninput=e=>{S.q=e.target.value;render()};
+$("#fs").onchange=e=>{S.scr=e.target.value;render()};$("#fv").onchange=e=>{S.v=e.target.value;render()};$("#fi").onchange=e=>{S.iss=e.target.value;render()};$("#fo").onchange=e=>{S.nord=e.target.value;render()};
+render();boot();
+</script>
+</body>
+</html>
